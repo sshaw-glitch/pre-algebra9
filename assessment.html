@@ -28,13 +28,18 @@ button:disabled{opacity:.5;cursor:default}
 .note{color:var(--muted);font-size:.92rem}
 svg{max-width:100%;height:auto}
 #result{font-size:1.3rem;font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.chk{padding:8px 16px;font-size:.95rem}
+.hint{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px dashed var(--bad);display:none}
+.wrong .hint{display:block}
+.tries{color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
 <div class="shell">
   <header>
     <h1>Assessment: Lines, Slopes and Equations</h1>
-    <p class="sub">10 questions. You get one try, so check each answer before you submit. Type whole numbers only (like -3 or 12).</p>
+    <p class="sub">10 questions. Click <b>Check</b> on each one. If it is wrong, read the hint, fix your answer, and check again. When you are done, click Submit. Type whole numbers only (like -3 or 12).</p>
   </header>
   <div class="card"><label for="nm"><b>Your name</b></label><br><input type="text" id="nm" autocomplete="off"></div>
   <div id="qs" style="display:flex;flex-direction:column;gap:16px"></div>
@@ -45,7 +50,7 @@ svg{max-width:100%;height:auto}
 (function () {
   var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSez9x_LbtdKooWb9SD3DNWXY2-T0qsbcqaLh9EozmnpbzlrXg/formResponse";
   var F_NAME = "entry.711275084", F_SCORE = "entry.1948245088", F_ANS = "entry.1424329923";
-  var KEY = "assessment.v1";
+  var KEY = "assessment.v2";
 
   function graphSvg() {
     var s = 22, o = 110, h = 220, p = '<svg width="220" height="220" viewBox="0 0 220 220" role="img" aria-label="Graph of a line through (0, -2) and (2, 2)"><rect width="220" height="220" fill="none"/>';
@@ -61,16 +66,16 @@ svg{max-width:100%;height:auto}
   }
 
   var Q = [
-    { t: "Find the slope of the line through (2, 3) and (6, 11).", a: "2" },
-    { t: "Find the slope of the line through (-1, 4) and (3, -4).", a: "-2" },
-    { t: "What is the y-intercept of y = -3x + 7?", mc: ["-3", "3", "7", "-7"], a: 2 },
-    { t: "What is the slope of y = 5x - 8?", mc: ["5", "-8", "8", "-5"], a: 0 },
-    { t: "The table shows a line. Which equation matches it?", html: '<table><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>y</th><td>5</td><td>8</td><td>11</td><td>14</td></tr></table>', mc: ["y = 5x + 3", "y = 3x + 5", "y = 3x - 5", "y = 8x + 5"], a: 1 },
-    { t: "Which equation matches the graph?", html: graphSvg(), mc: ["y = 2x - 2", "y = -2x + 2", "y = 2x + 2", "y = x - 2"], a: 0 },
-    { t: "Solve for x:  3(x - 2) + 4 = 19", a: "7" },
-    { t: "Solve for x:  2x + 5 = 3x - 4", a: "9" },
-    { t: "Simplify by combining like terms:  4x + 3 - x + 7", mc: ["3x + 10", "5x + 10", "3x + 4", "4x + 10"], a: 0 },
-    { t: "Is the point (3, 7) on the line y = 2x + 1?", mc: ["Yes, because 2(3) + 1 = 7", "No, because 2(3) + 1 = 6", "No, because 2(3) + 1 = 8", "Yes, because 3 + 7 = 10"], a: 0 }
+    { t: "Find the slope of the line through (2, 3) and (6, 11).", a: "2", h: ["Slope = (y\u2082 \u2212 y\u2081) \u00f7 (x\u2082 \u2212 x\u2081). Subtract the y's on top, the x's on the bottom.", "(11 \u2212 3) \u00f7 (6 \u2212 2) = 8 \u00f7 4. Finish the division."], flip: "1/2" },
+    { t: "Find the slope of the line through (-1, 4) and (3, -4).", a: "-2", h: ["Slope = (y\u2082 \u2212 y\u2081) \u00f7 (x\u2082 \u2212 x\u2081). Be careful with the negative signs.", "(\u22124 \u2212 4) \u00f7 (3 \u2212 (\u22121)) = \u22128 \u00f7 4. The line goes down, so the slope is negative."] },
+    { t: "What is the y-intercept of y = -3x + 7?", mc: ["-3", "3", "7", "-7"], a: 2, h: ["In y = mx + b, b is the y-intercept. It is the number by itself, not touching x.", "In y = \u22123x + 7, \u22123 is touching x (that is the slope). The number by itself is +7."] },
+    { t: "What is the slope of y = 5x - 8?", mc: ["5", "-8", "8", "-5"], a: 0, h: ["In y = mx + b, m is the slope. It is the number multiplying x.", "In y = 5x \u2212 8, the number in front of x is 5."] },
+    { t: "The table shows a line. Which equation matches it?", html: '<table><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>y</th><td>5</td><td>8</td><td>11</td><td>14</td></tr></table>', mc: ["y = 5x + 3", "y = 3x + 5", "y = 3x - 5", "y = 8x + 5"], a: 1, h: ["Find b first: what is y when x = 0? Then find m: how much does y go up each time x goes up 1?", "When x = 0, y = 5, so b = 5. y goes 5 \u2192 8 \u2192 11 \u2192 14, up 3 each time, so m = 3."] },
+    { t: "Which equation matches the graph?", html: graphSvg(), mc: ["y = 2x - 2", "y = -2x + 2", "y = 2x + 2", "y = x - 2"], a: 0, h: ["Where does the line cross the y-axis? That is b. Does the line go up or down from left to right?", "It crosses at (0, \u22122), so b = \u22122. From there go right 2 and up 4: slope = 4 \u00f7 2 = 2."] },
+    { t: "Solve for x:  3(x - 2) + 4 = 19", a: "7", h: ["Distribute first: 3(x \u2212 2) = 3x \u2212 6.", "3x \u2212 6 + 4 = 19 \u2192 3x \u2212 2 = 19 \u2192 add 2 to both sides \u2192 3x = 21. Now divide by 3."] },
+    { t: "Solve for x:  2x + 5 = 3x - 4", a: "9", h: ["Get all the x's on one side. Subtract 2x from both sides.", "5 = x \u2212 4. Add 4 to both sides."] },
+    { t: "Simplify by combining like terms:  4x + 3 - x + 7", mc: ["3x + 10", "5x + 10", "3x + 4", "4x + 10"], a: 0, h: ["Put the x-terms together and the numbers together. Watch the minus sign in front of x.", "4x \u2212 x = 3x. 3 + 7 = 10."] },
+    { t: "Is the point (3, 7) on the line y = 2x + 1?", mc: ["Yes, because 2(3) + 1 = 7", "No, because 2(3) + 1 = 6", "No, because 2(3) + 1 = 8", "Yes, because 3 + 7 = 10"], a: 0, h: ["Plug x = 3 into y = 2x + 1 and see if you get y = 7.", "2(3) + 1 = 6 + 1 = 7. That matches the point's y-value."] }
   ];
 
   var box = document.getElementById("qs"), nm = document.getElementById("nm"), go = document.getElementById("go"), msg = document.getElementById("msg"), res = document.getElementById("result");
@@ -86,7 +91,8 @@ svg{max-width:100%;height:auto}
     var h = '<p class="q">' + (i + 1) + ". " + q.t + "</p>" + (q.html || "");
     if (q.mc) q.mc.forEach(function (o, j) { h += '<label class="opt"><input type="radio" name="q' + i + '" value="' + j + '"> <span>' + o + "</span></label>"; });
     else h += '<input type="text" inputmode="text" autocomplete="off" aria-label="Answer to question ' + (i + 1) + '" id="t' + i + '">';
-    h += '<div class="mark" aria-live="polite"></div>';
+    h += '<div class="row"><button type="button" class="chk" data-i="' + i + '">Check</button><span class="tries"></span></div>';
+    h += '<div class="mark" aria-live="polite"></div><div class="hint"></div>';
     c.innerHTML = h; box.appendChild(c);
   });
 
@@ -102,42 +108,71 @@ svg{max-width:100%;height:auto}
     if (q.mc) { var r = document.querySelector('input[name="q' + i + '"][value="' + v + '"]'); if (r) r.checked = true; }
     else document.getElementById("t" + i).value = v;
   }
-  function lock() {
-    document.querySelectorAll("input").forEach(function (e) { e.disabled = true; });
-    go.disabled = true;
+  st.tries = st.tries || {}; st.ok = st.ok || {}; st.first = st.first || {};
+  function same(i, v) { return String(v) === String(Q[i].a); }
+  function lockQ(i) { document.querySelectorAll("#q" + i + " input, #q" + i + " button").forEach(function (e) { e.disabled = true; }); }
+  function paint(i) {
+    var c = document.getElementById("q" + i), q = Q[i], n = st.tries[i] || 0;
+    c.querySelector(".tries").textContent = n ? (n === 1 ? "1 try" : n + " tries") : "";
+    if (st.ok[i]) { c.className = "card right"; c.querySelector(".mark").textContent = "Right!"; lockQ(i); return; }
+    if (!n) { c.className = "card"; c.querySelector(".mark").textContent = ""; return; }
+    c.className = "card wrong";
+    c.querySelector(".mark").textContent = "Not yet. Read the hint, change your answer, and check again.";
+    var v = st.ans[i], hint = q.h[Math.min(n, q.h.length) - 1];
+    if (q.flip && String(v) === q.flip) hint = "You flipped it upside down. Slope is rise over run: the y's go on top.";
+    if (!q.mc && v != null && String(v) === String(-q.a)) hint = "So close! Check your sign (+ or −). " + hint;
+    c.querySelector(".hint").textContent = "Hint: " + hint;
   }
-  function show(done) {
-    var right = 0, letters = [];
+  function check(i) {
+    var v = val(i);
+    if (v == null) { document.getElementById("q" + i).querySelector(".mark").textContent = "Pick or type an answer first."; return; }
+    st.ans[i] = v; st.tries[i] = (st.tries[i] || 0) + 1;
+    if (st.tries[i] === 1) st.first[i] = same(i, v);
+    st.ok[i] = same(i, v); save(st); paint(i);
+  }
+  function lockAll() { document.querySelectorAll("input, button").forEach(function (e) { e.disabled = true; }); }
+  function summary() {
+    var fin = 0, first = 0, parts = [];
     Q.forEach(function (q, i) {
-      var ok = String(done.ans[i]) === String(q.a);
-      if (ok) right++; letters.push((i + 1) + ":" + (ok ? "R" : "W"));
-      var c = document.getElementById("q" + i);
-      c.className = "card " + (ok ? "right" : "wrong");
-      c.querySelector(".mark").textContent = ok ? "Right" : "Wrong";
+      var ok = same(i, st.ans[i]), f = st.first[i] === true || (st.tries[i] == null && ok);
+      if (ok) fin++; if (f) first++;
+      parts.push((i + 1) + ":" + (ok ? "R" : "W") + "(" + (st.tries[i] || 0) + ")");
     });
-    res.textContent = "Score: " + right + " out of " + Q.length;
-    return { right: right, str: letters.join(" ") };
+    return { fin: fin, first: first, str: parts.join(" ") };
   }
-  function send(done, r) {
-    if (FORM_URL.indexOf("PASTE") === 0) { msg.textContent = "Demo: the form is not connected yet, so nothing is sent."; return; }
+  function showDone() {
+    var r = summary();
+    res.textContent = "Score: " + r.fin + " out of " + Q.length + " (right on first try: " + r.first + ")";
+    return r;
+  }
+  function send(r) {
     var b = new URLSearchParams();
-    b.set(F_NAME, done.name); b.set(F_SCORE, r.right + "/" + Q.length + " | device " + device()); b.set(F_ANS, r.str);
+    b.set(F_NAME, st.done.name);
+    b.set(F_SCORE, r.fin + "/" + Q.length + " final, " + r.first + "/" + Q.length + " first try | device " + device());
+    b.set(F_ANS, r.str);
     fetch(FORM_URL, { method: "POST", mode: "no-cors", body: b }).then(function () { msg.textContent = "Submitted. You are done."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
   }
 
   nm.value = st.name || "";
   nm.addEventListener("input", function () { st.name = nm.value; save(st); });
-  if (st.done) { Q.forEach(function (q, i) { setVal(i, st.done.ans[i]); }); nm.value = st.done.name; lock(); show(st.done); msg.textContent = "You already submitted this test."; }
+  Q.forEach(function (q, i) { setVal(i, st.ans[i]); paint(i); });
+  if (st.done) { nm.value = st.done.name; lockAll(); showDone(); msg.textContent = "You already submitted this test."; }
   else {
-    Q.forEach(function (q, i) { setVal(i, st.ans[i]); });
-    box.addEventListener("input", function () { Q.forEach(function (q, i) { st.ans[i] = val(i); }); save(st); });
+    box.addEventListener("input", function () { Q.forEach(function (q, i) { if (!st.ok[i]) st.ans[i] = val(i); }); save(st); });
+    box.addEventListener("click", function (e) { var b = e.target.closest(".chk"); if (b) check(+b.getAttribute("data-i")); });
+    var armed = false;
     go.addEventListener("click", function () {
       if (!nm.value.trim()) { msg.textContent = "Type your name first."; nm.focus(); return; }
-      var open = Q.map(function (q, i) { return val(i) == null ? i + 1 : 0; }).filter(Boolean);
-      if (open.length) { msg.textContent = "Answer question " + open[0] + " first."; document.getElementById("q" + (open[0] - 1)).scrollIntoView({ block: "center" }); return; }
-      var ans = {}; Q.forEach(function (q, i) { ans[i] = val(i); });
-      st.done = { name: nm.value.trim(), ans: ans }; save(st);
-      lock(); var r = show(st.done); send(st.done, r);
+      var open = Q.map(function (q, i) { return st.ok[i] ? 0 : i + 1; }).filter(Boolean);
+      if (open.length && !armed) {
+        armed = true;
+        msg.textContent = "Not right yet: question " + open.join(", ") + ". Keep trying, or click Submit again to turn it in now.";
+        document.getElementById("q" + (open[0] - 1)).scrollIntoView({ block: "center" });
+        return;
+      }
+      Q.forEach(function (q, i) { var v = val(i); if (v != null && !st.ok[i]) st.ans[i] = v; });
+      st.done = { name: nm.value.trim() }; save(st);
+      lockAll(); send(showDone());
       res.scrollIntoView({ block: "center" });
     });
   }

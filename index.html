@@ -27,7 +27,7 @@ h1{margin:0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 .msg{display:inline-block;margin-top:8px;font-weight:700;font-size:.92rem;padding:4px 12px;border-radius:999px;border:1.5px solid}
 .msg.due{color:var(--bad);background:var(--bad-soft);border-color:var(--bad)}
 .msg.note{color:var(--warn);background:var(--warn-soft);border-color:var(--warn)}
-@media (prefers-reduced-motion:no-preference){.msg.due{animation:pulse 1.4s ease-in-out infinite}}
+@media (prefers-reduced-motion:no-preference){.msg.due:not(.still){animation:pulse 1.4s ease-in-out infinite}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(var(--pulse),.55);opacity:1}50%{box-shadow:0 0 0 7px rgba(var(--pulse),0);opacity:.72}}
 @media (max-width:520px){.icon{width:42px;height:42px;font-size:1.3rem}.item a{padding:14px}}
 </style>
@@ -44,11 +44,11 @@ h1{margin:0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 // ---------- TEACHER: add or edit pages here ----------
 // To add a page: copy one line, change the file name, title, description, and date (YYYY-MM-DD).
 // The newest date shows first, and pages from the last 7 days get a "New" tag.
-// Optional messages on a card:  due: "Due for 11/24"  (red, pulsing)   note: "Complete at least 20 problems"  (calm yellow)
+// Optional messages on a card:  due: "Due for 11/24"  (red, pulsing; add flash: false to keep it red but still)   note: "Complete at least 20 problems"  (calm yellow)
 // To remove a message, delete that part of the line (including the comma after it).
 var PAGES = [
-  { file: "assessment.html", icon: "\uD83D\uDCDD", title: "Assessment: Lines and Slopes", desc: "Test on slope, y-intercept, equations of lines, and solving equations. 10 questions. Get hints and fix wrong answers.", date: "2026-11-26", due: "Due for 12/1" },
-  { file: "slope_from_points.html", icon: "\uD83D\uDCCF", title: "Slope From Two Points", desc: "Plot two points, write the slope formula, and calculate the slope. 30 questions.", date: "2026-11-23", due: "Due for 11/24" },
+  { file: "assessment.html", icon: "\uD83D\uDCDD", title: "Homework: Lines and Slopes", desc: "Test on slope, y-intercept, equations of lines, and solving equations. 10 questions. Get hints and fix wrong answers.", date: "2026-11-26", due: "Due for 12/1" },
+  { file: "slope_from_points.html", icon: "\uD83D\uDCCF", title: "Slope From Two Points", desc: "Plot two points, write the slope formula, and calculate the slope. 30 questions.", date: "2026-11-23", due: "Due for 11/24", flash: false },
   { file: "plot_the_points.html",    icon: "\uD83D\uDCCD", title: "Plot the Points",           desc: "Drag points like (3, \u22122) onto the coordinate plane. 25 sets.",                         date: "2026-11-22" },
   { file: "solving_equations.html",  icon: "\u2696\uFE0F", title: "Solving Equations in 5 Steps", desc: "Distribute, combine like terms, isolate x, divide, and check. 100 problems.",         date: "2026-11-22" },
   { file: "slope_drill.html",        icon: "\uD83D\uDCC8", title: "Slope and Intercept Drill",  desc: "Find the y-intercept and slope from tables and graphs. 100 questions.",                   date: "2026-11-21", note: "Complete at least 20 problems" }
@@ -63,7 +63,7 @@ var PAGES = [
   if (!sorted.length) { list.innerHTML = '<li class="empty">No pages yet.</li>'; return; }
   list.innerHTML = sorted.map(function (p) {
     var d = parse(p.date), fresh = (now - d) / 864e5 <= 7 && now >= d;
-    return '<li class="item"><a href="' + esc(p.file) + '"><span class="icon" aria-hidden="true">' + p.icon + '</span><span class="body"><span class="title">' + esc(p.title) + (fresh ? '<span class="new">New</span>' : "") + '</span><span class="desc">' + esc(p.desc) + '</span><span class="date">Added ' + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + '</span>' + (p.due ? '<span class="msg due">' + esc(p.due) + "</span>" : "") + (p.note ? '<span class="msg note">' + esc(p.note) + "</span>" : "") + '</span><span class="go" aria-hidden="true">\u203A</span></a></li>';
+    return '<li class="item"><a href="' + esc(p.file) + '"><span class="icon" aria-hidden="true">' + p.icon + '</span><span class="body"><span class="title">' + esc(p.title) + (fresh ? '<span class="new">New</span>' : "") + '</span><span class="desc">' + esc(p.desc) + '</span><span class="date">Added ' + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + '</span>' + (p.due ? '<span class="msg due' + (p.flash === false ? ' still' : '') + '">' + esc(p.due) + "</span>" : "") + (p.note ? '<span class="msg note">' + esc(p.note) + "</span>" : "") + '</span><span class="go" aria-hidden="true">\u203A</span></a></li>';
   }).join("");
 })();
 </script>

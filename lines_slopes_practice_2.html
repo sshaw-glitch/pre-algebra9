@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12/3 - Lines and Slopes Practice 2</title>
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5a6688;--line:#d8dfee;--accent:#2457c5;--accent-ink:#fff;--good:#1b7a45;--good-soft:#def3e6;--bad:#b3261e;--bad-soft:#fbe5e3;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1526;--surface:#161e33;--ink:#e8edf9;--muted:#9aa7c7;--line:#2a3556;--accent:#7ea6ff;--accent-ink:#0e1526;--good:#5fd38d;--good-soft:#15352a;--bad:#ff8a80;--bad-soft:#3d1f22;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font);padding:24px 16px 56px}
+.shell{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:1.9rem;line-height:1.15}
+.sub{margin:4px 0 0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card.right{border-color:var(--good);background:var(--good-soft)}
+.card.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.q{font-weight:700;margin:0 0 8px}
+.opt{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-top:6px;cursor:pointer;background:var(--surface)}
+.opt input{width:20px;height:20px}
+input[type=text]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%;max-width:240px}
+input[type=text]:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid var(--line);padding:6px 16px;text-align:center}
+button{font:inherit;font-weight:700;padding:12px 22px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.mark{font-weight:700;margin-top:8px}
+.right .mark{color:var(--good)}.wrong .mark{color:var(--bad)}
+.note{color:var(--muted);font-size:.92rem}
+svg{max-width:100%;height:auto}
+#result{font-size:1.3rem;font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.chk{padding:8px 16px;font-size:.95rem}
+.hint{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px dashed var(--bad);display:none}
+.wrong .hint{display:block}
+.tries{color:var(--muted);font-size:.9rem}
+.work{margin-top:10px}
+.work label{display:block;font-weight:600;font-size:.95rem;margin-bottom:4px}
+.work textarea{width:100%;min-height:80px;font:16px/1.4 var(--font);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);resize:vertical}
+.work textarea:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <h1>12/3 - Lines and Slopes Practice 2</h1>
+    <p class="sub">10 questions. Click <b>Check</b> on each one. If it is wrong, read the hint, fix your answer, and check again. Show your work in the box under each question. When you are done, click Submit. Type whole numbers only (like -3 or 12). You can change an answer and check again as many times as you need.</p>
+  </header>
+  <div class="card"><label for="nm"><b>Your name</b></label><br><input type="text" id="nm" autocomplete="off"></div>
+  <div id="qs" style="display:flex;flex-direction:column;gap:16px"></div>
+  <div><button id="go">Submit my homework</button> <span class="note" id="msg"></span></div>
+  <div id="result" role="status"></div>
+</div>
+<script>
+(function () {
+  // ---------- TEACHER: results go to the Pre Algebra Homework workbook ----------
+  var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7Isjdt3vat9UEwJe2bDkd5rQmpwIpBsI_NTg1D_knF8O1pWNTgnZu3HUIxbIm96Lh/exec";
+  var TAB_NAME = "12/3 - Lines and Slopes Practice 2";
+  var KEY = "lines_practice_1203.v1";
+
+  function graphSvg() {
+    var s = 22, o = 110, p = '<svg width="220" height="220" viewBox="0 0 220 220" role="img" aria-label="Graph of a line through (0, -1) and (2, 3)"><rect width="220" height="220" fill="none"/>';
+    for (var i = -5; i <= 5; i++) {
+      var v = o + i * s;
+      p += '<line x1="' + v + '" y1="0" x2="' + v + '" y2="220" stroke="#999" stroke-opacity=".25"/><line x1="0" y1="' + v + '" x2="220" y2="' + v + '" stroke="#999" stroke-opacity=".25"/>';
+    }
+    p += '<line x1="0" y1="110" x2="220" y2="110" stroke="currentColor" stroke-width="1.5"/><line x1="110" y1="0" x2="110" y2="220" stroke="currentColor" stroke-width="1.5"/>';
+    // y = 2x - 1 from x=-2 (y=-5) to x=3 (y=5)
+    p += '<line x1="' + (o - 2 * s) + '" y1="' + (o + 5 * s) + '" x2="' + (o + 3 * s) + '" y2="' + (o - 5 * s) + '" stroke="#2457c5" stroke-width="3"/>';
+    p += '<circle cx="110" cy="' + (o + 1 * s) + '" r="5" fill="#2457c5"/><circle cx="' + (o + 2 * s) + '" cy="' + (o - 3 * s) + '" r="5" fill="#2457c5"/></svg>';
+    return p;
+  }
+
+  var Q = [
+    { t: "Find the slope of the line through (2, 3) and (5, 18).", a: "5", h: ["Slope = (y₂ − y₁) ÷ (x₂ − x₁). Subtract the y's on top, the x's on the bottom.", "(18 − 3) ÷ (5 − 2) = 15 ÷ 3. Finish the division."], flip: "1/5" },
+    { t: "Find the slope of the line through (-1, 6) and (3, -10).", a: "-4", h: ["Slope = (y₂ − y₁) ÷ (x₂ − x₁). Be careful with the negative signs.", "(−10 − 6) ÷ (3 − (−1)) = −16 ÷ 4. The line goes down, so the slope is negative."], flip: "-1/4" },
+    { t: "What is the y-intercept of y = 3x - 8?", mc: ["3", "-8", "8", "-3"], a: 1, h: ["In y = mx + b, b is the y-intercept. It is the number by itself, not touching x.", "In y = 3x − 8, 3 is touching x (that is the slope). The number by itself is −8."] },
+    { t: "What is the slope of y = -5x + 2?", mc: ["2", "5", "-5", "-2"], a: 2, h: ["In y = mx + b, m is the slope. It is the number multiplying x.", "In y = −5x + 2, the number in front of x is −5. Keep the negative sign."] },
+    { t: "The table shows a line. Which equation matches it?", html: '<table><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>y</th><td>5</td><td>8</td><td>11</td><td>14</td></tr></table>', mc: ["y = 5x + 3", "y = 3x - 5", "y = 3x + 5", "y = 8x + 5"], a: 2, h: ["Find b first: what is y when x = 0? Then find m: how much does y go up each time x goes up 1?", "When x = 0, y = 5, so b = 5. y goes 5 → 8 → 11 → 14, up 3 each time, so m = 3."] },
+    { t: "Which equation matches the graph?", html: graphSvg(), mc: ["y = 2x + 1", "y = -2x - 1", "y = x - 1", "y = 2x - 1"], a: 3, h: ["Where does the line cross the y-axis? That is b. Does the line go up or down from left to right?", "It crosses at (0, −1), so b = −1. From there go right 2 and up 4: slope = 4 ÷ 2 = 2."] },
+    { t: "Solve for x:  3(x + 4) - 5 = 22", a: "5", h: ["Distribute first: 3(x + 4) = 3x + 12.", "3x + 12 − 5 = 22 → 3x + 7 = 22 → subtract 7 from both sides → 3x = 15. Now divide by 3."] },
+    { t: "Solve for x:  7x - 4 = 3x + 24", a: "7", h: ["Get all the x's on one side. Subtract 3x from both sides.", "4x − 4 = 24. Add 4 to both sides, then divide by 4."] },
+    { t: "Simplify by combining like terms:  5x + 7 - 3x - 2", mc: ["8x + 5", "2x + 5", "2x + 9", "2x - 5"], a: 1, h: ["Put the x-terms together and the numbers together. Watch the minus signs in front of 3x and 2.", "5x − 3x = 2x. 7 − 2 = 5."] },
+    { t: "Is the point (3, 10) on the line y = 4x - 2?", mc: ["Yes, because 4(3) − 2 = 10", "No, because 4(3) − 2 = 12", "Yes, because 3 + 10 = 13", "No, because 4(3) − 2 = 14"], a: 0, h: ["Plug x = 3 into y = 4x − 2 and see if you get y = 10.", "4(3) − 2 = 12 − 2 = 10. The point's y-value is 10, so they match."] }
+  ];
+
+  var box = document.getElementById("qs"), nm = document.getElementById("nm"), go = document.getElementById("go"), msg = document.getElementById("msg"), res = document.getElementById("result");
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  var st = load(); st.ans = st.ans || {}; st.work = st.work || {};
+  function device() {
+    try { var d = localStorage.getItem("deviceCode.v1"); if (!d) { d = Math.random().toString(36).slice(2, 8); localStorage.setItem("deviceCode.v1", d); } return d; } catch (e) { return "none"; }
+  }
+
+  // active minutes (stops counting after 1 minute with no activity), same as other assignments
+  var TKEY = KEY + ".sec", activeSec = 0, lastAct = Date.now();
+  try { activeSec = +localStorage.getItem(TKEY) || 0; } catch (e) {}
+  ["pointerdown", "keydown", "input"].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, true); });
+  setInterval(function () { if (document.visibilityState === "visible" && Date.now() - lastAct < 60000) { activeSec++; if (activeSec % 10 === 0) { try { localStorage.setItem(TKEY, activeSec); } catch (e) {} } } }, 1000);
+
+  Q.forEach(function (q, i) {
+    var c = document.createElement("div"); c.className = "card"; c.id = "q" + i;
+    var h = '<p class="q">' + (i + 1) + ". " + q.t + "</p>" + (q.html || "");
+    if (q.mc) q.mc.forEach(function (o, j) { h += '<label class="opt"><input type="radio" name="q' + i + '" value="' + j + '"> <span>' + o + "</span></label>"; });
+    else h += '<input type="text" inputmode="text" autocomplete="off" aria-label="Answer to question ' + (i + 1) + '" id="t' + i + '">';
+    h += '<div class="row"><button type="button" class="chk" data-i="' + i + '">Check</button><span class="tries"></span></div>';
+    h += '<div class="mark" aria-live="polite"></div><div class="hint"></div>';
+    h += '<div class="work"><label for="w' + i + '">Show your work</label><textarea id="w' + i + '" placeholder="Write each step here."></textarea></div>';
+    c.innerHTML = h; box.appendChild(c);
+  });
+
+  function val(i) {
+    var q = Q[i];
+    if (q.mc) { var r = document.querySelector('input[name="q' + i + '"]:checked'); return r ? +r.value : null; }
+    var v = document.getElementById("t" + i).value.trim().replace(/\s+/g, "").replace("−", "-");
+    return v === "" ? null : v;
+  }
+  function setVal(i, v) {
+    if (v == null) return;
+    var q = Q[i];
+    if (q.mc) { var r = document.querySelector('input[name="q' + i + '"][value="' + v + '"]'); if (r) r.checked = true; }
+    else document.getElementById("t" + i).value = v;
+  }
+  st.tries = st.tries || {}; st.ok = st.ok || {}; st.first = st.first || {};
+  function same(i, v) { return String(v) === String(Q[i].a); }
+  function lockQ(i) { document.querySelectorAll("#q" + i + " input, #q" + i + " button").forEach(function (e) { e.disabled = true; }); }
+  function paint(i) {
+    var c = document.getElementById("q" + i), q = Q[i], n = st.tries[i] || 0;
+    c.querySelector(".tries").textContent = n ? (n === 1 ? "1 try" : n + " tries") : "";
+    if (st.ok[i]) { c.className = "card right"; c.querySelector(".mark").textContent = "Right!"; lockQ(i); return; }
+    if (!n) { c.className = "card"; c.querySelector(".mark").textContent = ""; return; }
+    c.className = "card wrong";
+    c.querySelector(".mark").textContent = "Not yet. Read the hint, change your answer, and check again.";
+    var v = st.ans[i], hint = q.h[Math.min(n, q.h.length) - 1];
+    if (q.flip && String(v) === q.flip) hint = "You flipped it upside down. Slope is rise over run: the y's go on top.";
+    if (!q.mc && v != null && String(v) === String(-q.a)) hint = "So close! Check your sign (+ or −). " + hint;
+    c.querySelector(".hint").textContent = "Hint: " + hint;
+  }
+  function check(i) {
+    var v = val(i);
+    if (v == null) { document.getElementById("q" + i).querySelector(".mark").textContent = "Pick or type an answer first."; return; }
+    st.ans[i] = v; st.tries[i] = (st.tries[i] || 0) + 1;
+    if (st.tries[i] === 1) st.first[i] = same(i, v);
+    st.ok[i] = same(i, v); save(st); paint(i);
+  }
+  function lockAll() { document.querySelectorAll("input, button, textarea").forEach(function (e) { e.disabled = true; }); }
+  function summary() {
+    var fin = 0, first = 0, parts = [];
+    Q.forEach(function (q, i) {
+      var ok = same(i, st.ans[i]), f = st.first[i] === true || (st.tries[i] == null && ok);
+      if (ok) fin++; if (f) first++;
+      parts.push((i + 1) + ":" + (ok ? "R" : "W") + "(" + (st.tries[i] || 0) + ")");
+    });
+    return { fin: fin, first: first, str: parts.join(" ") };
+  }
+  function showDone() {
+    var r = summary();
+    res.textContent = "Score: " + r.fin + " out of " + Q.length + " (right on first try: " + r.first + ")";
+    return r;
+  }
+  function shown(i) {
+    var q = Q[i], v = st.ans[i];
+    if (v == null || v === "") return "(blank)";
+    return q.mc ? q.mc[v] : String(v);
+  }
+  function send(r) {
+    var answers = [], correct = [], work = [];
+    Q.forEach(function (q, i) {
+      var n = st.tries[i] || 0;
+      answers.push(shown(i) + (n ? " · " + n + (n === 1 ? " try" : " tries") : ""));
+      correct.push(same(i, st.ans[i]));
+      work.push(st.work[i] || "");
+    });
+    try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
+    var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct, work: work,
+      device: device(), minutes: Math.round(activeSec / 60), score: r.fin, total: Q.length };
+    fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function () { msg.textContent = "Submitted. You are done."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
+  }
+
+  nm.value = st.name || "";
+  nm.addEventListener("input", function () { st.name = nm.value; save(st); });
+  Q.forEach(function (q, i) { setVal(i, st.ans[i]); document.getElementById("w" + i).value = st.work[i] || ""; paint(i); });
+  if (st.done) { nm.value = st.done.name; lockAll(); showDone(); msg.textContent = "You already submitted this homework."; }
+  else {
+    box.addEventListener("input", function () { Q.forEach(function (q, i) { if (!st.ok[i]) st.ans[i] = val(i); st.work[i] = document.getElementById("w" + i).value; }); save(st); });
+    box.addEventListener("click", function (e) { var b = e.target.closest(".chk"); if (b) check(+b.getAttribute("data-i")); });
+    var armed = false;
+    go.addEventListener("click", function () {
+      if (!nm.value.trim()) { msg.textContent = "Type your name first."; nm.focus(); return; }
+      var open = Q.map(function (q, i) { return st.ok[i] ? 0 : i + 1; }).filter(Boolean);
+      if (open.length && !armed) {
+        armed = true;
+        msg.textContent = "Not right yet: question " + open.join(", ") + ". Keep trying, or click Submit again to turn it in now.";
+        document.getElementById("q" + (open[0] - 1)).scrollIntoView({ block: "center" });
+        return;
+      }
+      Q.forEach(function (q, i) { var v = val(i); if (v != null && !st.ok[i]) st.ans[i] = v; });
+      st.done = { name: nm.value.trim() }; save(st);
+      lockAll(); send(showDone());
+      res.scrollIntoView({ block: "center" });
+    });
+  }
+})();
+</script>
+</body>
+</html>

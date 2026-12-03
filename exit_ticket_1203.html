@@ -44,7 +44,7 @@ button:disabled{opacity:.5;cursor:default}
   </header>
   <div class="card"><label for="nm"><b>Your name</b></label><br><input type="text" id="nm" autocomplete="off"></div>
   <div id="qs" class="qgroup"></div>
-  <div><button id="go">Submit my exit ticket</button> <span class="note" id="msg"></span></div>
+  <div><button id="go">Submit</button> <button id="next" type="button" style="background:var(--muted)">Next student</button> <span class="note" id="msg"></span></div>
   <div id="result" role="status"></div>
 </div>
 <script>
@@ -159,9 +159,10 @@ button:disabled{opacity:.5;cursor:default}
     var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct, work: work,
       device: device(), minutes: Math.round(activeSec / 60), score: n, total: Q.length };
     fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
-      .then(function () { msg.textContent = "Submitted. You are done."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
+      .then(function () { msg.textContent = "Submitted for " + st.done.name + ". Click Next student."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
   }
 
+  document.getElementById("next").addEventListener("click", function () { try { localStorage.removeItem(KEY); localStorage.removeItem(TKEY); } catch (e) {} location.reload(); });
   nm.value = st.name || "";
   nm.addEventListener("input", function () { st.name = nm.value; save(st); });
   Q.forEach(function (q, i) {
@@ -170,7 +171,7 @@ button:disabled{opacity:.5;cursor:default}
     paint(i);
   });
   repaintGraph();
-  if (st.done) { nm.value = st.done.name; lockAll(); showDone(); msg.textContent = "You already submitted this exit ticket."; }
+  if (st.done) { nm.value = st.done.name; lockAll(); document.getElementById("next").disabled = false; showDone(); msg.textContent = "Submitted for " + st.done.name + ". Click Next student."; }
   else {
     box.addEventListener("input", function () {
       Q.forEach(function (q, i) {
@@ -180,7 +181,7 @@ button:disabled{opacity:.5;cursor:default}
       save(st);
     });
     box.addEventListener("click", function (e) { var b = e.target.closest(".chk"); if (b) check(+b.getAttribute("data-i")); });
-    var armed = false;
+    var armed = true;
     go.addEventListener("click", function () {
       if (!nm.value.trim()) { msg.textContent = "Type your name first."; nm.focus(); return; }
       var open = Q.map(function (q, i) { return st.checked[i] ? 0 : q.id; }).filter(Boolean);
@@ -191,7 +192,7 @@ button:disabled{opacity:.5;cursor:default}
       }
       Q.forEach(function (q, i) { if (!st.checked[i]) { var v = val(i); if (v != null) st.ans[i] = v; } });
       st.done = { name: nm.value.trim() }; save(st);
-      lockAll(); send(showDone());
+      lockAll(); document.getElementById("next").disabled = false; send(showDone());
       res.scrollIntoView({ block: "center" });
     });
   }

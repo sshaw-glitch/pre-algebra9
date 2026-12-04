@@ -184,10 +184,9 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
   }
   function ptStr(p) { return "(" + String(p[0]).replace("-", M) + ", " + String(p[1]).replace("-", M) + ")"; }
 
-  // Teacher portal: a practice account. "Reset" gives it new numbers. Results are only sent if the box is checked.
+  // Teacher portal: a practice account. "Reset" gives it new numbers. Results go to the sheet as "Teacher Test".
   var TEACHER = "Teacher Test";
   function tRound(a) { try { return +localStorage.getItem("inclass.tround." + a.id) || 0; } catch (e) { return 0; } }
-  function tSend() { try { return localStorage.getItem("inclass.tsend") === "1"; } catch (e) { return false; } }
   function problems(student, a) {
     var r = rng(seedOf(student + "|" + a.id + (student === TEACHER ? "|" + tRound(a) : ""))), out = [];
     for (var i = 0; i < N; i++) out.push(a.kind === "clt" ? genCLT(i, r) : genLine(i, r));
@@ -292,9 +291,8 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
     var tt = $("tTools"); tt.classList.toggle("hide", n !== TEACHER);
     if (n === TEACHER) {
       tt.innerHTML = '<h2>Teacher tools</h2><p class="sub">Your test account. It is PIN-locked and is not on the class list.</p>' +
-        '<label class="row" style="font-weight:600"><input type="checkbox" id="tSend"' + (tSend() ? " checked" : "") + ' style="width:20px;height:20px"> Also send my results to the sheet (name: ' + TEACHER + ')</label>' +
+        '<p>Your results go to the sheet under the name <b>' + TEACHER + '</b>.</p>' +
         '<div class="row">' + ASSIGNMENTS.map(function (a, i) { return '<button type="button" class="ghost" data-r="' + i + '">Reset ' + esc(a.title) + " (new numbers)</button>"; }).join("") + "</div>";
-      $("tSend").addEventListener("change", function () { try { localStorage.setItem("inclass.tsend", this.checked ? "1" : "0"); } catch (e) {} });
       tt.querySelectorAll("[data-r]").forEach(function (b) {
         b.addEventListener("click", function () {
           var a = ASSIGNMENTS[+b.getAttribute("data-r")];
@@ -443,11 +441,6 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
 
   // ---------- send to the sheet ----------
   function send(n, a, s) {
-    if (n === TEACHER && !tSend()) {
-      s.sent = true; save(n, a, s);
-      var tm = $("sendMsg"); if (tm && curA === a && who === n) tm.textContent = "Test only. Not sent to the sheet.";
-      return;
-    }
     var pr = problems(n, a), answers = [], correct = [], work = [], score = 0;
     for (var i = 0; i < N; i++) {
       var t = s.tries[i] || 0, ok = !!s.solved[i];

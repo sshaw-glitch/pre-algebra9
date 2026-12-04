@@ -54,6 +54,7 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
   <section id="vNames">
     <header class="top"><div><h1>In-Class Assessments</h1><p class="sub">Pick your name.</p></div><a href="index.html" class="muted">Back to homework</a></header>
     <div class="names" id="names" style="margin-top:16px"></div>
+    <div class="row" style="margin-top:28px"><button type="button" class="ghost" id="teacherBtn">&#x1F512; Teacher portal</button></div>
   </section>
 
   <!-- 2. teacher PIN -->
@@ -73,6 +74,7 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
   <section id="vPortal" class="hide">
     <header class="top"><div><h1 id="who"></h1><p class="sub">Pick an assignment.</p></div><button type="button" class="ghost" id="switch">Switch student</button></header>
     <div class="alist" id="alist" style="margin-top:16px"></div>
+    <div class="card hide" id="tTools" style="margin-top:16px"></div>
   </section>
 
   <!-- 4. one assignment, one problem at a time -->
@@ -182,8 +184,12 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
   }
   function ptStr(p) { return "(" + String(p[0]).replace("-", M) + ", " + String(p[1]).replace("-", M) + ")"; }
 
+  // Teacher portal: a practice account. "Reset" gives it new numbers. Results are only sent if the box is checked.
+  var TEACHER = "Teacher Test";
+  function tRound(a) { try { return +localStorage.getItem("inclass.tround." + a.id) || 0; } catch (e) { return 0; } }
+  function tSend() { try { return localStorage.getItem("inclass.tsend") === "1"; } catch (e) { return false; } }
   function problems(student, a) {
-    var r = rng(seedOf(student + "|" + a.id)), out = [];
+    var r = rng(seedOf(student + "|" + a.id + (student === TEACHER ? "|" + tRound(a) : ""))), out = [];
     for (var i = 0; i < N; i++) out.push(a.kind === "clt" ? genCLT(i, r) : genLine(i, r));
     return out;
   }
@@ -254,6 +260,11 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
     $("pinWho").textContent = pend; $("pin").value = ""; $("pinErr").textContent = "";
     show("vPin"); $("pin").focus();
   });
+  $("teacherBtn").addEventListener("click", function () {
+    pend = TEACHER;
+    $("pinWho").textContent = "Teacher portal"; $("pin").value = ""; $("pinErr").textContent = "";
+    show("vPin"); $("pin").focus();
+  });
   $("pinBack").addEventListener("click", namesView);
   $("pin").addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); });
   $("pinForm").addEventListener("submit", function (e) {
@@ -278,6 +289,21 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
     $("alist").innerHTML = ASSIGNMENTS.map(function (a, i) {
       return '<button type="button" data-i="' + i + '"><span class="big">' + esc(a.title) + "</span>" + status(load(n, a)) + "</button>";
     }).join("");
+    var tt = $("tTools"); tt.classList.toggle("hide", n !== TEACHER);
+    if (n === TEACHER) {
+      tt.innerHTML = '<h2>Teacher tools</h2><p class="sub">Your test account. It is PIN-locked and is not on the class list.</p>' +
+        '<label class="row" style="font-weight:600"><input type="checkbox" id="tSend"' + (tSend() ? " checked" : "") + ' style="width:20px;height:20px"> Also send my results to the sheet (name: ' + TEACHER + ')</label>' +
+        '<div class="row">' + ASSIGNMENTS.map(function (a, i) { return '<button type="button" class="ghost" data-r="' + i + '">Reset ' + esc(a.title) + " (new numbers)</button>"; }).join("") + "</div>";
+      $("tSend").addEventListener("change", function () { try { localStorage.setItem("inclass.tsend", this.checked ? "1" : "0"); } catch (e) {} });
+      tt.querySelectorAll("[data-r]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var a = ASSIGNMENTS[+b.getAttribute("data-r")];
+          try { localStorage.setItem("inclass.tround." + a.id, tRound(a) + 1); localStorage.removeItem(key(TEACHER, a)); } catch (e) {}
+          portal(TEACHER);
+        });
+      });
+    }
+    $("who").textContent = n === TEACHER ? "Teacher portal" : n;
     show("vPortal");
     ASSIGNMENTS.forEach(function (a) { var s = load(n, a); if (s && s.done && !s.sent) send(n, a, s); });
   }
@@ -300,7 +326,7 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
   // ---------- one assignment ----------
   function openA(a) {
     curA = a; probs = problems(who, a); st = load(who, a) || blank();
-    $("aTitle").textContent = a.title; $("aWho").textContent = who;
+    $("aTitle").textContent = a.title; $("aWho").textContent = who === TEACHER ? "Teacher portal (test)" : who;
     show("vWork"); render(); startTimer();
   }
   function render() {
@@ -417,6 +443,11 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
 
   // ---------- send to the sheet ----------
   function send(n, a, s) {
+    if (n === TEACHER && !tSend()) {
+      s.sent = true; save(n, a, s);
+      var tm = $("sendMsg"); if (tm && curA === a && who === n) tm.textContent = "Test only. Not sent to the sheet.";
+      return;
+    }
     var pr = problems(n, a), answers = [], correct = [], work = [], score = 0;
     for (var i = 0; i < N; i++) {
       var t = s.tries[i] || 0, ok = !!s.solved[i];
@@ -441,7 +472,7 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
   }
 
   var u = getUnlocked();
-  if (u && STUDENTS.indexOf(u) >= 0) portal(u); else namesView();
+  if (u && (STUDENTS.indexOf(u) >= 0 || u === TEACHER)) portal(u); else namesView();
 })();
 </script>
 </body>

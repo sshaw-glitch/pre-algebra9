@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>In-Class Assessments</title>
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5a6688;--line:#d8dfee;--accent:#2457c5;--accent-soft:#e3ebfb;--accent-ink:#fff;--good:#1b7a45;--good-soft:#def3e6;--bad:#b3261e;--bad-soft:#fbe5e3;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1526;--surface:#161e33;--ink:#e8edf9;--muted:#9aa7c7;--line:#2a3556;--accent:#7ea6ff;--accent-soft:#1f2e55;--accent-ink:#0e1526;--good:#5fd38d;--good-soft:#15352a;--bad:#ff8a80;--bad-soft:#3d1f22;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font);padding:24px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.shell{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:1.9rem;line-height:1.15}
+h2{margin:0;font-size:1.3rem}
+.sub{margin:4px 0 0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.names button,.alist button{text-align:left}
+button{font:inherit;font-weight:700;padding:12px 20px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:46px}
+button.ghost{background:var(--surface);color:var(--accent);border:1.5px solid var(--line)}
+button.ghost:hover{border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.alist{display:flex;flex-direction:column;gap:10px}
+.alist button{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:16px 18px}
+.alist button:hover{border-color:var(--accent)}
+.st{font-size:.88rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.st.todo{color:var(--muted);background:var(--bg)}
+.st.go{color:var(--accent);background:var(--accent-soft)}
+.st.done{color:var(--good);background:var(--good-soft)}
+input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%;max-width:320px}
+.pin{font-size:1.6rem;letter-spacing:.4em;max-width:220px!important;text-align:center}
+.err{color:var(--bad);font-weight:700;min-height:1.5em;margin-top:6px}
+.prob{font-size:1.5rem;font-weight:700;margin:6px 0 14px}
+.count{color:var(--muted);font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.fb{font-weight:700;min-height:1.5em;margin-top:10px}
+.fb.bad{color:var(--bad)}.fb.good{color:var(--good)}
+.card.wrong{border-color:var(--bad)}
+.card.right{border-color:var(--good)}
+.plane{width:100%;max-width:440px;display:block;touch-action:manipulation;cursor:crosshair;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.step{margin-top:16px}
+.step h3{margin:0 0 6px;font-size:1.05rem}
+.locked{opacity:.45;pointer-events:none}
+.big{font-size:1.25rem;font-weight:700}
+.hide{display:none!important}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- 1. pick a student -->
+  <section id="vNames">
+    <header class="top"><div><h1>In-Class Assessments</h1><p class="sub">Pick your name.</p></div><a href="index.html" class="muted">Back to homework</a></header>
+    <div class="names" id="names" style="margin-top:16px"></div>
+  </section>
+
+  <!-- 2. teacher PIN -->
+  <section id="vPin" class="hide">
+    <div class="card">
+      <h2 id="pinWho"></h2>
+      <p class="sub">Teacher PIN</p>
+      <form id="pinForm" autocomplete="off">
+        <input type="password" id="pin" class="pin" inputmode="numeric" maxlength="6" aria-label="6 digit PIN">
+        <div class="err" id="pinErr" role="alert"></div>
+        <div class="row"><button type="submit">Unlock</button><button type="button" class="ghost" id="pinBack">Back</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. student portal -->
+  <section id="vPortal" class="hide">
+    <header class="top"><div><h1 id="who"></h1><p class="sub">Pick an assignment.</p></div><button type="button" class="ghost" id="switch">Switch student</button></header>
+    <div class="alist" id="alist" style="margin-top:16px"></div>
+  </section>
+
+  <!-- 4. one assignment, one problem at a time -->
+  <section id="vWork" class="hide">
+    <header class="top"><div><h1 id="aTitle"></h1><p class="sub" id="aWho"></p></div><button type="button" class="ghost" id="toList">My assignments</button></header>
+    <div id="work" style="margin-top:16px"></div>
+    <div class="row" id="early"><button type="button" class="ghost" id="turnIn">Turn in now (teacher)</button></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  // ================= TEACHER SETTINGS =================
+  // Results go to the Pre Algebra Homework workbook. Each assignment gets its own tab (the tab name below).
+  var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7Isjdt3vat9UEwJe2bDkd5rQmpwIpBsI_NTg1D_knF8O1pWNTgnZu3HUIxbIm96Lh/exec";
+  // SHA-256 of the 6-digit PIN (the PIN itself is not stored in this file).
+  var PIN_HASH = "9d5791e01b1786033d3eb61b0ec0d88e6efabbeec3bf40b69fd6d8ff838e5337";
+  var STUDENTS = ["Baruch Abayev", "Benyamin Yusupov", "David Munarov", "Eliyahu Mashkabov", "Emanuel Davidov", "Jacob Plishtiyev", "Michael Rafailov", "Timur Makashabav", "Yosef Abayev"];
+  // To add an assignment: add a line here and a generator below. "id" must never change once students start.
+  var ASSIGNMENTS = [
+    { id: "ic1", title: "In Class 1", tab: "In Class 1", kind: "clt" },
+    { id: "ic2", title: "In Class 2", tab: "In Class 2", kind: "line" }
+  ];
+  var N = 10; // questions per assignment
+  // ====================================================
+
+  var $ = function (id) { return document.getElementById(id); };
+  var M = "−";
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  // ---------- seeded random numbers: same student + same assignment = same problems ----------
+  function seedOf(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { var a = seed; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function ri(r, a, b) { return a + Math.floor(r() * (b - a + 1)); }
+  function nz(r, a, b) { var v; do { v = ri(r, a, b); } while (v === 0); return v; }
+  function pick(r, arr) { return arr[Math.floor(r() * arr.length)]; }
+  function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  // ---------- writing expressions ----------
+  function coefStr(k, v) { var n = Math.abs(k); return (n === 1 && v ? "" : String(n)) + v; }
+  function exprStr(terms) {
+    return terms.map(function (t, i) {
+      var body = t.raw || coefStr(t.k, t.v);
+      if (i === 0) return (t.k < 0 ? M : "") + body;
+      return (t.k < 0 ? " " + M + " " : " + ") + body;
+    }).join("");
+  }
+  function ansStr(o) {
+    var t = [];
+    if (o.x) t.push({ k: o.x, v: "x" });
+    if (o.y) t.push({ k: o.y, v: "y" });
+    if (o.c) t.push({ k: o.c, v: "" });
+    return t.length ? exprStr(t) : "0";
+  }
+
+  // ---------- In Class 1: combining like terms ----------
+  function genCLT(i, r) {
+    var terms, ans, tries = 0;
+    do {
+      tries++;
+      if (i < 2) { // ax + b + cx + d
+        var a = ri(r, 2, 9), b = ri(r, 1, 9), c = ri(r, 2, 9), d = ri(r, 1, 9);
+        terms = [{ k: a, v: "x" }, { k: b, v: "" }, { k: c, v: "x" }, { k: d, v: "" }];
+      } else if (i < 4) { // ax + b - cx - d
+        var a2 = ri(r, 3, 12), c2 = ri(r, 1, 9), b2 = ri(r, 2, 15), d2 = ri(r, 1, 12);
+        terms = [{ k: a2, v: "x" }, { k: b2, v: "" }, { k: -c2, v: "x" }, { k: -d2, v: "" }];
+      } else if (i < 6) { // three x-terms, two numbers, mixed signs, mixed order
+        terms = shuffle([{ k: nz(r, -9, 9), v: "x" }, { k: nz(r, -9, 9), v: "x" }, { k: nz(r, -9, 9), v: "x" }, { k: nz(r, -12, 12), v: "" }, { k: nz(r, -12, 12), v: "" }], r);
+      } else if (i < 8) { // x and y terms
+        terms = shuffle([{ k: nz(r, -9, 9), v: "x" }, { k: nz(r, -9, 9), v: "y" }, { k: nz(r, -9, 9), v: "x" }, { k: nz(r, -9, 9), v: "y" }], r);
+        if (i === 7) terms.splice(ri(r, 1, 4), 0, { k: nz(r, -9, 9), v: "" });
+      } else { // a(x + b) + cx + d
+        var a3 = ri(r, 2, 6), b3 = nz(r, -7, 7), c3 = nz(r, -8, 8), d3 = nz(r, -12, 12);
+        terms = [{ k: a3, v: "x", raw: a3 + "(x " + (b3 < 0 ? M + " " : "+ ") + Math.abs(b3) + ")", dist: [a3, b3] }, { k: c3, v: "x" }, { k: d3, v: "" }];
+        if (r() < 0.5) terms = [terms[1], terms[0], terms[2]];
+        if (terms[0].raw && terms[0].k < 0) terms[0].k = Math.abs(terms[0].k);
+      }
+      ans = { x: 0, y: 0, c: 0 };
+      terms.forEach(function (t) {
+        if (t.dist) { ans.x += t.dist[0]; ans.c += t.dist[0] * t.dist[1]; return; }
+        if (t.v === "x") ans.x += t.k; else if (t.v === "y") ans.y += t.k; else ans.c += t.k;
+      });
+      var hasY = terms.some(function (t) { return t.v === "y"; }), hasC = terms.some(function (t) { return t.v === "" || t.dist; });
+      var ok = ans.x !== 0 && Math.abs(ans.x) !== 1 && (!hasY || (ans.y !== 0 && Math.abs(ans.y) !== 1)) && (!hasC || ans.c !== 0);
+    } while (!ok && tries < 200);
+    return { text: exprStr(terms), ans: ans };
+  }
+
+  // ---------- In Class 2: plot two points, find the equation ----------
+  function genLine(i, r) {
+    var m, den, b, x1, x2, y1, y2, tries = 0;
+    do {
+      tries++;
+      if (i < 4) { m = ri(r, 1, 4); den = 1; }
+      else if (i < 8) { m = nz(r, -4, 4); if (i < 6 && m > 0) m = -m; den = 1; }
+      else { var f = pick(r, [[1, 2], [-1, 2], [3, 2], [-3, 2], [1, 3], [-2, 3]]); m = f[0]; den = f[1]; }
+      b = ri(r, -6, 6);
+      x1 = den * ri(r, -8 / den | 0, 8 / den | 0); x2 = den * ri(r, -8 / den | 0, 8 / den | 0);
+      y1 = m * x1 / den + b; y2 = m * x2 / den + b;
+    } while ((Math.abs(x1 - x2) < 2 ||Math.abs(y1) > 9 || Math.abs(y2) > 9 || Math.abs(x1) > 9 || Math.abs(x2) > 9 || x1 === 0 && x2 === 0) && tries < 500);
+    if (x1 > x2 && r() < 0.6) { var tx = x1, ty = y1; x1 = x2; y1 = y2; x2 = tx; y2 = ty; }
+    return { p1: [x1, y1], p2: [x2, y2], m: m / den, mStr: den === 1 ? String(m) : m + "/" + den, b: b };
+  }
+  function eqStr(q) {
+    var mm = q.mStr === "1" ? "" : q.mStr === "-1" ? M : q.mStr.replace("-", M);
+    return "y = " + mm + "x" + (q.b ? (q.b < 0 ? " " + M + " " + Math.abs(q.b) : " + " + q.b) : "");
+  }
+  function ptStr(p) { return "(" + String(p[0]).replace("-", M) + ", " + String(p[1]).replace("-", M) + ")"; }
+
+  function problems(student, a) {
+    var r = rng(seedOf(student + "|" + a.id)), out = [];
+    for (var i = 0; i < N; i++) out.push(a.kind === "clt" ? genCLT(i, r) : genLine(i, r));
+    return out;
+  }
+
+  // ---------- reading what the student typed ----------
+  function parseLinear(str) {
+    var s = String(str || "").toLowerCase().replace(/[−–—]/g, "-").replace(/\s+/g, "").replace(/\*/g, "").replace(/\((\d+(?:\.\d+)?\/\d+)\)/g, "$1");
+    if (!s) return null;
+    var toks = s.match(/[+-]?[^+-]+/g);
+    if (!toks || toks.join("") !== s) return null;
+    var out = { x: 0, y: 0, c: 0 }, seen = {};
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i], m1 = /^([+-]?)(\d+(?:\.\d+)?(?:\/\d+)?)?([xy])?$/.exec(t), m2 = /^([+-]?)(\d*)([xy])\/(\d+)$/.exec(t), sign, k, v;
+      if (m1 && (m1[2] || m1[3])) {
+        sign = m1[1] === "-" ? -1 : 1; v = m1[3] || "c";
+        if (m1[2]) { var p = m1[2].split("/"); k = +p[0] / (p[1] ? +p[1] : 1); if (p[1] && +p[1] === 0) return null; } else k = 1;
+      } else if (m2) {
+        sign = m2[1] === "-" ? -1 : 1; v = m2[3]; k = (m2[2] ? +m2[2] : 1) / +m2[4]; if (+m2[4] === 0) return null;
+      } else return null;
+      if (seen[v] || k === 0) out.dup = true;
+      seen[v] = true; out[v] += sign * k;
+    }
+    return out;
+  }
+  function close(a, b) { return Math.abs(a - b) < 1e-9; }
+  function checkCLT(q, typed) {
+    var p = parseLinear(typed);
+    return !!p && !p.dup && close(p.x, q.ans.x) && close(p.y, q.ans.y) && close(p.c, q.ans.c);
+  }
+  function checkEq(q, typed) {
+    var s = String(typed || "").replace(/\s+/g, "").toLowerCase();
+    var m = /^y=(.*)$/.exec(s); if (m) s = m[1];
+    if (s.indexOf("=") >= 0) return false;
+    var p = parseLinear(s);
+    return !!p && !p.dup && p.y === 0 && close(p.x, q.m) && close(p.c, q.b);
+  }
+
+  // ---------- saved progress (on this device) ----------
+  function key(student, a) { return "inclass." + a.id + "." + student; }
+  function load(student, a) { try { return JSON.parse(localStorage.getItem(key(student, a))) || null; } catch (e) { return null; } }
+  function blank() { return { cur: 0, tries: [], solved: [], last: [], plotOk: [], sec: 0, done: false, sent: false }; }
+  function save(student, a, s) { try { localStorage.setItem(key(student, a), JSON.stringify(s)); } catch (e) {} }
+  function device() {
+    try { var d = localStorage.getItem("deviceCode.v1"); if (!d) { d = Math.random().toString(36).slice(2, 8); localStorage.setItem("deviceCode.v1", d); } return d; } catch (e) { return "none"; }
+  }
+
+  // ---------- PIN ----------
+  function sha256(text) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    });
+  }
+
+  // ---------- views ----------
+  var who = null, curA = null, probs = null, st = null, timer = null, lastAct = Date.now(), pend = null;
+  function show(v) { ["vNames", "vPin", "vPortal", "vWork"].forEach(function (x) { $(x).classList.toggle("hide", x !== v); }); window.scrollTo(0, 0); }
+  function getUnlocked() { try { return sessionStorage.getItem("inclass.who"); } catch (e) { return null; } }
+  function setUnlocked(n) { try { if (n) sessionStorage.setItem("inclass.who", n); else sessionStorage.removeItem("inclass.who"); } catch (e) {} }
+
+  function namesView() {
+    stopTimer(); who = null; curA = null; setUnlocked(null);
+    $("names").innerHTML = STUDENTS.map(function (n, i) { return '<button type="button" class="ghost" data-i="' + i + '">' + esc(n) + "</button>"; }).join("");
+    show("vNames");
+  }
+  $("names").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    pend = STUDENTS[+b.getAttribute("data-i")];
+    $("pinWho").textContent = pend; $("pin").value = ""; $("pinErr").textContent = "";
+    show("vPin"); $("pin").focus();
+  });
+  $("pinBack").addEventListener("click", namesView);
+  $("pin").addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); });
+  $("pinForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = $("pin").value;
+    if (v.length !== 6) { $("pinErr").textContent = "Enter all 6 digits."; return; }
+    sha256(v).then(function (h) {
+      if (h === PIN_HASH) { setUnlocked(pend); portal(pend); }
+      else { $("pinErr").textContent = "Wrong PIN."; $("pin").value = ""; $("pin").focus(); }
+    });
+  });
+  $("switch").addEventListener("click", namesView);
+
+  function status(s) {
+    if (!s) return '<span class="st todo">Not started</span>';
+    if (s.done) return '<span class="st done">Done — ' + s.solved.filter(Boolean).length + " of " + N + "</span>";
+    return '<span class="st go">Problem ' + (s.cur + 1) + " of " + N + "</span>";
+  }
+  function portal(n) {
+    stopTimer(); who = n; curA = null;
+    $("who").textContent = n;
+    $("alist").innerHTML = ASSIGNMENTS.map(function (a, i) {
+      return '<button type="button" data-i="' + i + '"><span class="big">' + esc(a.title) + "</span>" + status(load(n, a)) + "</button>";
+    }).join("");
+    show("vPortal");
+    ASSIGNMENTS.forEach(function (a) { var s = load(n, a); if (s && s.done && !s.sent) send(n, a, s); });
+  }
+  $("alist").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    openA(ASSIGNMENTS[+b.getAttribute("data-i")]);
+  });
+  $("toList").addEventListener("click", function () { portal(who); });
+
+  // ---------- active time ----------
+  ["pointerdown", "keydown", "input"].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, true); });
+  function startTimer() {
+    stopTimer();
+    timer = setInterval(function () {
+      if (st && !st.done && document.visibilityState === "visible" && Date.now() - lastAct < 60000) { st.sec++; if (st.sec % 10 === 0) save(who, curA, st); }
+    }, 1000);
+  }
+  function stopTimer() { if (timer) clearInterval(timer); timer = null; if (st && curA && who) save(who, curA, st); }
+
+  // ---------- one assignment ----------
+  function openA(a) {
+    curA = a; probs = problems(who, a); st = load(who, a) || blank();
+    $("aTitle").textContent = a.title; $("aWho").textContent = who;
+    show("vWork"); render(); startTimer();
+  }
+  function render() {
+    var w = $("work");
+    $("early").classList.toggle("hide", st.done);
+    if ($("tiForm")) $("tiForm").remove();
+    if (st.done) {
+      var n = st.solved.filter(Boolean).length;
+      w.innerHTML = '<div class="card right"><h2>Finished</h2><p class="big">' + n + " of " + N + ' solved.</p><p class="muted" id="sendMsg">' + (st.sent ? "Turned in." : "Sending…") + '</p><div class="row hide" id="retryRow"><button type="button" id="retry">Send again</button></div></div>';
+      $("retry").addEventListener("click", function () { send(who, curA, st); });
+      if (!st.sent) send(who, curA, st);
+      return;
+    }
+    var i = st.cur, q = probs[i];
+    var h = '<div class="card" id="pc"><div class="count">Problem ' + (i + 1) + " of " + N + "</div>";
+    if (curA.kind === "clt") {
+      h += '<p class="sub">Simplify.</p><div class="prob">' + esc(q.text) + "</div>" +
+        '<input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer">' +
+        '<div class="row"><button type="button" id="chk">Check</button></div><div class="fb" id="fb" aria-live="polite"></div>';
+    } else {
+      var plotted = !!st.plotOk[i];
+      h += '<div class="prob">' + ptStr(q.p1) + " and " + ptStr(q.p2) + "</div>" +
+        '<div class="step"><h3>1. Plot both points.</h3>' + plane() +
+        '<div class="row"><button type="button" id="chkPts"' + (plotted ? " disabled" : "") + '>Check points</button><button type="button" class="ghost" id="clr"' + (plotted ? " disabled" : "") + '>Clear</button></div><div class="fb' + (plotted ? " good" : "") + '" id="fbPts">' + (plotted ? "Correct." : "") + "</div></div>" +
+        '<div class="step' + (plotted ? "" : " locked") + '" id="s2"><h3>2. Write the equation of the line.</h3>' +
+        '<input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Equation of the line"' + (plotted ? "" : " disabled") + '>' +
+        '<div class="row"><button type="button" id="chk"' + (plotted ? "" : " disabled") + '>Check</button></div><div class="fb" id="fb" aria-live="polite"></div></div>';
+    }
+    w.innerHTML = h + "</div>";
+    if (curA.kind === "line") setupPlane(q, i);
+    var inp = $("ans");
+    if (inp && !inp.disabled) inp.focus();
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("chk").click(); } });
+    $("chk").addEventListener("click", function () {
+      var v = inp.value.trim();
+      if (!v) { $("fb").className = "fb bad"; $("fb").textContent = "Type an answer."; return; }
+      st.tries[i] = (st.tries[i] || 0) + 1; st.last[i] = v;
+      var ok = curA.kind === "clt" ? checkCLT(q, v) : checkEq(q, v);
+      if (ok) {
+        st.solved[i] = true; save(who, curA, st);
+        $("fb").className = "fb good"; $("fb").textContent = "Correct.";
+        $("pc").className = "card right"; inp.disabled = true; $("chk").disabled = true;
+        var nx = document.createElement("div"); nx.className = "row";
+        nx.innerHTML = '<button type="button" id="next">' + (i + 1 < N ? "Next problem" : "Finish") + "</button>";
+        $("pc").appendChild(nx); $("next").focus();
+        $("next").addEventListener("click", function () { st.cur = i + 1; if (st.cur >= N) st.done = true; save(who, curA, st); render(); });
+      } else {
+        save(who, curA, st);
+        $("fb").className = "fb bad"; $("fb").textContent = "Not correct. Try again.";
+        $("pc").className = "card wrong"; inp.select();
+      }
+    });
+  }
+
+  // ---------- coordinate plane (-10 to 10) ----------
+  var S = 20, O = 220;
+  function plane() {
+    var s = '<svg class="plane" id="plane" viewBox="0 0 440 440" role="img" aria-label="Coordinate plane from negative 10 to 10. Click to place a point.">', i, v;
+    for (i = -10; i <= 10; i++) {
+      v = O + i * S;
+      s += '<line x1="' + v + '" y1="20" x2="' + v + '" y2="420" stroke="#8892aa" stroke-opacity="' + (i % 5 ? .22 : .45) + '"/>';
+      s += '<line x1="20" y1="' + v + '" x2="420" y2="' + v + '" stroke="#8892aa" stroke-opacity="' + (i % 5 ? .22 : .45) + '"/>';
+    }
+    s += '<line x1="12" y1="220" x2="428" y2="220" stroke="currentColor" stroke-width="2"/><line x1="220" y1="12" x2="220" y2="428" stroke="currentColor" stroke-width="2"/>';
+    for (i = -10; i <= 10; i += 2) {
+      if (!i) continue;
+      s += '<text x="' + (O + i * S) + '" y="236" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">' + i + "</text>";
+      s += '<text x="212" y="' + (O - i * S + 4) + '" font-size="10" text-anchor="end" fill="currentColor" opacity=".7">' + i + "</text>";
+    }
+    s += '<text x="432" y="214" font-size="13" font-style="italic" fill="currentColor">x</text><text x="226" y="14" font-size="13" font-style="italic" fill="currentColor">y</text>';
+    return s + '<g id="dots"></g></svg>';
+  }
+  function setupPlane(q, i) {
+    var svg = $("plane"), pts = st.plotOk[i] ? [q.p1, q.p2] : [];
+    function draw() {
+      $("dots").innerHTML = pts.map(function (p) { return '<circle cx="' + (O + p[0] * S) + '" cy="' + (O - p[1] * S) + '" r="7" fill="' + (st.plotOk[i] ? "#1b7a45" : "#2457c5") + '"/>'; }).join("");
+    }
+    draw();
+    if (st.plotOk[i]) return;
+    svg.addEventListener("pointerdown", function (e) {
+      var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      var c = pt.matrixTransform(svg.getScreenCTM().inverse());
+      var x = Math.round((c.x - O) / S), y = Math.round((O - c.y) / S);
+      if (Math.abs(x) > 10 || Math.abs(y) > 10) return;
+      var at = -1; pts.forEach(function (p, k) { if (p[0] === x && p[1] === y) at = k; });
+      if (at >= 0) pts.splice(at, 1); else { pts.push([x, y]); if (pts.length > 2) pts.shift(); }
+      draw(); $("fbPts").textContent = "";
+    });
+    $("clr").addEventListener("click", function () { pts = []; draw(); $("fbPts").textContent = ""; });
+    $("chkPts").addEventListener("click", function () {
+      if (pts.length < 2) { $("fbPts").className = "fb bad"; $("fbPts").textContent = "Plot 2 points."; return; }
+      st.tries[i] = (st.tries[i] || 0) + 1;
+      function has(p) { return pts.some(function (z) { return z[0] === p[0] && z[1] === p[1]; }); }
+      if (has(q.p1) && has(q.p2)) { st.plotOk[i] = true; save(who, curA, st); render(); }
+      else { save(who, curA, st); $("fbPts").className = "fb bad"; $("fbPts").textContent = "Not correct. Try again."; $("pc").className = "card wrong"; }
+    });
+  }
+
+  // ---------- turn in early (teacher only) ----------
+  $("turnIn").addEventListener("click", function () {
+    if ($("tiForm")) return;
+    var f = document.createElement("form"); f.id = "tiForm"; f.className = "row"; f.autocomplete = "off";
+    f.innerHTML = '<input type="password" id="tiPin" class="pin" inputmode="numeric" maxlength="6" aria-label="Teacher PIN"><button type="submit">Turn in</button><button type="button" class="ghost" id="tiCancel">Cancel</button><span class="err" id="tiErr"></span>';
+    $("early").appendChild(f); $("tiPin").focus();
+    $("tiCancel").addEventListener("click", function () { f.remove(); });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      sha256($("tiPin").value.trim()).then(function (h) {
+        if (h !== PIN_HASH) { $("tiErr").textContent = "Wrong PIN."; $("tiPin").value = ""; return; }
+        f.remove(); st.done = true; save(who, curA, st); render();
+      });
+    });
+  });
+
+  // ---------- send to the sheet ----------
+  function send(n, a, s) {
+    var pr = problems(n, a), answers = [], correct = [], work = [], score = 0;
+    for (var i = 0; i < N; i++) {
+      var t = s.tries[i] || 0, ok = !!s.solved[i];
+      if (ok) score++;
+      answers.push(t + (t === 1 ? " attempt" : " attempts"));
+      correct.push(ok);
+      var q = pr[i], prob = a.kind === "clt" ? q.text + "  (answer " + ansStr(q.ans) + ")" : ptStr(q.p1) + " and " + ptStr(q.p2) + "  (answer " + eqStr(q) + ")";
+      work.push(prob + (s.last[i] ? "  | last typed: " + s.last[i] : ""));
+    }
+    var body = { tab: a.tab, name: n, answers: answers, correct: correct, work: work, device: device(), minutes: Math.round((s.sec || 0) / 60), score: score, total: N };
+    function done(ok) {
+      s.sent = ok; save(n, a, s);
+      var m = $("sendMsg"); if (m && curA === a && who === n) { m.textContent = ok ? "Turned in." : "Could not send. Check the internet, then click Send again."; $("retryRow").classList.toggle("hide", ok); }
+    }
+    fetch(WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { done(/"ok"\s*:\s*true/.test(t)); })
+      .catch(function () {
+        fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+          .then(function () { done(true); }, function () { done(false); });
+      });
+  }
+
+  var u = getUnlocked();
+  if (u && STUDENTS.indexOf(u) >= 0) portal(u); else namesView();
+})();
+</script>
+</body>
+</html>

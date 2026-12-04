@@ -74,7 +74,8 @@ button:disabled{opacity:.5;cursor:default}
 <script>
 (function () {
   // ---------- TEACHER SETTINGS ----------
-  // Results go to the Pre Algebra Homework workbook, one tab per quiz or exit ticket.
+  // Results go to the Pre Algebra Homework workbook, all in ONE tab. Each answer is labeled, e.g. "Day 1 Quiz Q1a".
+  var TAB = "Quizzes and Exit Tickets";
   var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7Isjdt3vat9UEwJe2bDkd5rQmpwIpBsI_NTg1D_knF8O1pWNTgnZu3HUIxbIm96Lh/exec";
   // SHA-256 of the PIN (the PIN itself is not stored in this file).
   var PIN_HASH = "c4c9f099e7a471df3389eeb1a1487cf95b5a46e997bf9614e3229114b6787dc6";
@@ -82,21 +83,21 @@ button:disabled{opacity:.5;cursor:default}
   var HALF = "½";
   // type: "num" = a number, "eq" = an equation in y = mx + b form, "yn" = yes or no, "graph" = Right / Wrong / Blank
   var SETS = [
-    { tab: "12/9 - Quiz", label: "12/9 - Day 4 Quiz", parts: [
+    { name: "Day 4 Quiz", label: "12/9 - Day 4 Quiz", parts: [
       { id: "1a", head: "Question 1", t: "Plumber: $130 for 2 hours, $210 for 4 hours. a. Cost per hour", type: "num", ans: 40 },
       { id: "1b", t: "b. Visit fee", type: "num", ans: 50 },
       { id: "1c", t: "c. Equation for the cost y of an x-hour job", type: "eq", m: 40, b: 50 },
       { id: "2", head: "Question 2", t: "Is the point <b>(2, 7)</b> on the line <b>y = 3x + 1</b>?", type: "yn", ans: "yes" } ] },
-    { tab: "12/8 - Quiz", label: "12/8 - Day 3 Quiz", parts: [
+    { name: "Day 3 Quiz", label: "12/8 - Day 3 Quiz", parts: [
       { id: "1", head: "Question 1", t: "Equation of the line in the table (x 1, 2, 3, 4; y 5, 7, 9, 11)", type: "eq", m: 2, b: 3 },
       { id: "2a", head: "Question 2", t: "Taxi: $3 to start plus $2 per mile. a. Equation", type: "eq", m: 2, b: 3 },
       { id: "2b", t: "b. Cost of a 5-mile ride", type: "num", ans: 13 } ] },
-    { tab: "12/7 - Quiz", label: "12/7 - Day 2 Quiz", parts: [
+    { name: "Day 2 Quiz", label: "12/7 - Day 2 Quiz", parts: [
       { id: "1a", head: "Question 1", t: "Line through <b>(−2, 7)</b> and <b>(2, −1)</b>. a. Slope", type: "num", ans: -2 },
       { id: "1b", t: "b. y-intercept", type: "num", ans: 3 },
       { id: "1c", t: "c. Equation", type: "eq", m: -2, b: 3 },
       { id: "2", head: "Question 2", t: "Equation of the line in the table (x 0, 1, 2, 3; y −1, 1, 3, 5)", type: "eq", m: 2, b: -1 } ] },
-    { tab: "12/4 - Quiz", label: "12/4 - Day 1 Quiz", parts: [
+    { name: "Day 1 Quiz", label: "12/4 - Day 1 Quiz", parts: [
       { id: "1a", head: "Question 1", t: "For the equation <b>y = " + HALF + "x − 2</b>: a. Slope", type: "num", ans: 0.5 },
       { id: "1b", t: "b. y-intercept", type: "num", ans: -2 },
       { id: "1c", t: "c. Graph the line", type: "graph" },
@@ -104,14 +105,14 @@ button:disabled{opacity:.5;cursor:default}
       { id: "2b", t: "b. y-intercept", type: "num", ans: 1 },
       { id: "2c", t: "c. Equation", type: "eq", m: 2, b: 1 },
       { id: "2d", t: "d. Graph the line", type: "graph" } ] },
-    { tab: "12/3 - Exit Ticket", label: "12/3 - Exit Ticket", parts: [
+    { name: "12/3 Exit Ticket", label: "12/3 - Exit Ticket", parts: [
       { id: "1a", head: "Question 1", t: "For <b>y = −2x + 5</b>: a. Slope", type: "num", ans: -2 },
       { id: "1b", t: "b. y-intercept", type: "num", ans: 5 },
       { id: "2a", head: "Question 2", t: "Line through <b>(1, 3)</b> and <b>(3, 7)</b>. a. Slope", type: "num", ans: 2 },
       { id: "2b", t: "b. y-intercept", type: "num", ans: 1 },
       { id: "2c", t: "c. Equation", type: "eq", m: 2, b: 1 },
       { id: "2d", t: "d. Graph the line", type: "graph" } ] },
-    { tab: "12/2 - Exit Ticket", label: "12/2 - Exit Ticket", parts: [
+    { name: "12/2 Exit Ticket", label: "12/2 - Exit Ticket", parts: [
       { id: "1", head: "Question 1", t: "Slope of the line through <b>(−2, 3)</b> and <b>(2, −5)</b>", type: "num", ans: -2 },
       { id: "2a", head: "Question 2", t: "For <b>y = " + HALF + "x − 2</b>: a. Slope", type: "num", ans: 0.5 },
       { id: "2b", t: "b. y-intercept", type: "num", ans: -2 },
@@ -211,7 +212,7 @@ button:disabled{opacity:.5;cursor:default}
       if (right) n++;
       correct.push(right);
       var shown = r === "" ? "(blank)" : (p.type === "graph" ? (r === "right" ? "graph right" : "graph wrong") : r);
-      answers.push(p.id + ": " + shown);
+      answers.push(set.name + " Q" + p.id + ": " + shown);
       var mk = document.querySelector("#p" + i + " .mark");
       mk.textContent = right ? "Right" : "Wrong"; mk.className = "mark " + (right ? "ok" : "no");
     });
@@ -220,7 +221,7 @@ button:disabled{opacity:.5;cursor:default}
     $("go").disabled = true;
     $("result").textContent = name + ": " + n + " out of " + set.parts.length;
     $("msg").textContent = "Sending...";
-    var body = { tab: set.tab, name: name, answers: answers, correct: correct, work: set.parts.map(function () { return ""; }),
+    var body = { tab: TAB, name: name, answers: answers, correct: correct, work: set.parts.map(function () { return ""; }),
       device: "teacher entry", minutes: 0, score: n, total: set.parts.length };
     fetch(WEB_APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then(function (r) { return r.text(); })

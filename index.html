@@ -40,12 +40,15 @@ h1{margin:0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 .portal .icon{width:44px;height:44px;font-size:1.3rem}
 .portal b{font-size:1.1rem}
 .portal span.desc{margin:0}
+.layout.solo{grid-template-columns:1fr;max-width:760px}
+.side[hidden]{display:none}
 @media (max-width:820px){.layout{grid-template-columns:1fr;gap:18px}.side{position:static}}
 </style>
 </head>
 <body>
-<div class="layout">
-<aside class="side" aria-label="In-class assessments">
+<!-- TEACHER: In-class portal is hidden. To show it, change "layout solo" to "layout" and delete the word hidden on the aside line. -->
+<div class="layout solo">
+<aside class="side" aria-label="In-class assessments" hidden>
   <h2>In Class</h2>
   <a class="portal" href="inclass.html"><span class="icon" aria-hidden="true">&#x1F512;</span><b>In-Class Assessments</b><span class="desc">Done in class. Your teacher opens it with a PIN.</span></a>
 </aside>

@@ -53,7 +53,7 @@ var MODULES = [
 (function () {
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   document.getElementById("list").innerHTML = MODULES.map(function (m) {
-    return '<div class="card" style="margin-bottom:14px"><div class="top"><span class="icon" aria-hidden="true">' + m.icon + '</span><div><div class="title">' + esc(m.title) +
+    return '<div class="card" id="' + esc(m.homework.split('-')[0]) + '" style="margin-bottom:14px"><div class="top"><span class="icon" aria-hidden="true">' + m.icon + '</span><div><div class="title">' + esc(m.title) +
       '</div><div class="desc">' + esc(m.desc) + '</div></div></div><div class="btns">' +
       '<a class="btn hw" href="' + esc(m.homework) + '">Homework<small>Any topic, anytime</small></a>' +
       '<a class="btn cls" href="' + esc(m.inclass) + '">In Class<small>Only during class</small></a></div></div>';

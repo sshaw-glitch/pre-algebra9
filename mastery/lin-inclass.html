@@ -301,7 +301,7 @@ const ROOT_FMT = "You can type a radical like √20 or 2√5 (or sqrt20), or a d
    Order set by the teacher: plot points → slope → slope & y-intercept → whole equation →
    slope from 2 points → equation from 2 points → graph the line. */
 const rz = (a, b) => { let v; do { v = R(a, b); } while (v === 0); return v; };
-const SLOPE_FMT = "Type the slope in lowest terms, like 2/3, -3, or 0.";
+const SLOPE_FMT = "Type the slope as a fraction or whole number, like 2/3, -3, or 0.";
 const sl = (n, d) => neg(frac(n, d));
 const pn = n => (n < 0 ? `(−${-n})` : `${n}`);
 const ratio = (n, d) => { const raw = `${ng(n)}/${d < 0 ? pn(d) : d}`; return raw === sl(n, d) ? raw : `${raw} = ${sl(n, d)}`; };
@@ -340,13 +340,13 @@ const OBJECTIVES = [
   }},
   { title: "L2 Slope", gen() {
       const L = randLine({ allowZero: true }), [P, Q] = twoPts(L, false);
-      return { type: "simplest", prompt: "Find the slope of the line.", format: SLOPE_FMT,
+      return { type: "fraction", prompt: "Find the slope of the line.", format: SLOPE_FMT,
         svg: planeSVG({ lines: [L], points: [{ x: P[0], y: P[1] }, { x: Q[0], y: Q[1] }] }),
         answer: L.n / L.d, answerText: sl(L.n, L.d),
         solution: [...riseRun(P, Q), ...(L.n === 0 ? ["A flat (horizontal) line has slope 0."] : [])] };
   }},
   { title: "L3 Slope and y-intercept", gen() {
-      const L = randLine({ allowZero: true }), fields = [{ label: "Slope (m)", answer: L.n / L.d, type: "simplest" }, { label: "y-intercept (b)", answer: L.b }];
+      const L = randLine({ allowZero: true }), fields = [{ label: "Slope (m)", answer: L.n / L.d, type: "fraction" }, { label: "y-intercept (b)", answer: L.b }];
       const ans = `m = ${sl(L.n, L.d)}, b = ${ng(L.b)}`;
       if (Math.random() < .3) {
         const eq = yEq(L.n, L.d, L.b);
@@ -368,7 +368,7 @@ const OBJECTIVES = [
   { title: "L5 Slope from 2 points", gen() {
       let x1, y1, x2, y2; do { x1 = R(-9, 9); y1 = R(-9, 9); x2 = R(-9, 9); y2 = Math.random() < .08 ? y1 : R(-9, 9); } while (x1 === x2 || (x1 === y1 && x2 === y2));
       const rise = y2 - y1, run = x2 - x1;
-      return { type: "simplest", prompt: `Find the slope of the line through ${coord(x1, y1)} and ${coord(x2, y2)}.`, format: SLOPE_FMT,
+      return { type: "fraction", prompt: `Find the slope of the line through ${coord(x1, y1)} and ${coord(x2, y2)}.`, format: SLOPE_FMT,
         answer: rise / run, answerText: sl(rise, run),
         solution: ["m = (y₂ − y₁)/(x₂ − x₁)", `= (${ng(y2)} − ${pn(y1)})/(${ng(x2)} − ${pn(x1)})`, `= ${ratio(rise, run)}`] };
   }},
@@ -476,6 +476,7 @@ function simplifyMatches(given, ans) {   // ans {x, y, c}: equivalent AND fully 
   return [[1.5, -2], [-3, 0.5], [2.25, 4], [0, 0]].every(([x, y]) => Math.abs(evalExpr(t, { x, y }) - (ans.x * x + ans.y * y + ans.c)) < 1e-7);
 }
 function fieldCorrect(f, v) {
+  if (f.type === "fraction") return Math.abs(toNumber(v) - f.answer) < 1e-9;
   if (f.type === "simplest") return Math.abs(toNumber(v) - f.answer) < 1e-9 && isSimplestFraction(v);
   return Math.abs(toNumber(v) - f.answer) <= (f.tol ?? 0.01);
 }
@@ -489,6 +490,7 @@ function isCorrect(prob, given) {
     return on(n[0], n[1]) && on(n[2], n[3]);
   }
   if (prob.type === "simplify") return simplifyMatches(given, prob.answer);
+  if (prob.type === "fraction") return Math.abs(toNumber(given) - prob.answer) < 1e-9;   // 4/12 counts as 1/3
   if (prob.type === "simplest") return Math.abs(toNumber(given) - prob.answer) < 1e-9 && isSimplestFraction(given);
   if (prob.type === "radical") return radicalMatches(given, prob.answer);
   if (prob.type === "factor") return factorMatches(given, prob.answer);
@@ -845,10 +847,13 @@ async function submit(choice) {
   applyState(res);
   const nextUp = S.idx < TOTAL ? `<div class="sol">Next up: ${esc(TITLES[S.idx])}${S.focus ? " (focus from your teacher)" : ""}</div>` : "";
   let fb, head;
+  const unsimplified = correct && (S.prob.type === "fraction" ? !isSimplestFraction(given)
+    : S.prob.type === "fields" && S.prob.fields.some((f, i) => f.type === "fraction" && !isSimplestFraction(String(given).split("|")[i] || "")));
+  const lowNote = unsimplified ? `<div class="sol">In lowest terms: ${esc(S.prob.answerText)}</div>` : "";
   if (S.free) {
     const streakNote = S.streak >= S.goal ? `${S.streak} in a row.` : `${S.streak} of ${S.goal} in a row.`;
     if (correct && res.newlyMastered) fb = `<div class="fb good"><b>Correct! 🎉 You mastered “${esc(TITLES[S.idx])}”.</b><div class="sol">Keep practicing, or pick another topic.</div></div>`;
-    else if (correct) fb = `<div class="fb good"><b>Correct!</b> ${streakNote}</div>`;
+    else if (correct) fb = `<div class="fb good"><b>Correct!</b> ${streakNote}${lowNote}</div>`;
     else fb = `<div class="fb bad"><b>Not quite.</b> The answer is ${esc(S.prob.answerText)}. Your streak starts over.
           <div class="sol">${S.prob.solution.map(l => `<div>${l}</div>`).join("")}</div></div>`;
     S.focus = S.focusList.includes(S.idx);
@@ -861,7 +866,7 @@ async function submit(choice) {
     fb = `<div class="fb good"><b>Correct! 🎉 You mastered “${esc(TITLES[before.idx])}”.</b>${nextUp}</div>`;
     head = { ...before, streak: S.goal };
   } else if (correct) {
-    fb = `<div class="fb good"><b>Correct!</b> ${S.streak} of ${S.goal} in a row.</div>`;
+    fb = `<div class="fb good"><b>Correct!</b> ${S.streak} of ${S.goal} in a row.${lowNote}</div>`;
     head = { ...before, streak: S.streak };
   } else {
     fb = `<div class="fb bad"><b>Not quite.</b> The answer is ${esc(S.prob.answerText)}. Your streak starts over.

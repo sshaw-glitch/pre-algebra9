@@ -468,6 +468,7 @@ function simplifyMatches(given, ans) {   // ans {x, y, c}: equivalent AND fully 
   return [[1.5, -2], [-3, 0.5], [2.25, 4], [0, 0]].every(([x, y]) => Math.abs(evalExpr(t, { x, y }) - (ans.x * x + ans.y * y + ans.c)) < 1e-7);
 }
 function fieldCorrect(f, v) {
+  if (f.type === "fraction") return Math.abs(toNumber(v) - f.answer) < 1e-9;
   if (f.type === "simplest") return Math.abs(toNumber(v) - f.answer) < 1e-9 && isSimplestFraction(v);
   return Math.abs(toNumber(v) - f.answer) <= (f.tol ?? 0.01);
 }
@@ -481,6 +482,7 @@ function isCorrect(prob, given) {
     return on(n[0], n[1]) && on(n[2], n[3]);
   }
   if (prob.type === "simplify") return simplifyMatches(given, prob.answer);
+  if (prob.type === "fraction") return Math.abs(toNumber(given) - prob.answer) < 1e-9;   // 4/12 counts as 1/3
   if (prob.type === "simplest") return Math.abs(toNumber(given) - prob.answer) < 1e-9 && isSimplestFraction(given);
   if (prob.type === "radical") return radicalMatches(given, prob.answer);
   if (prob.type === "factor") return factorMatches(given, prob.answer);
@@ -837,10 +839,13 @@ async function submit(choice) {
   applyState(res);
   const nextUp = S.idx < TOTAL ? `<div class="sol">Next up: ${esc(TITLES[S.idx])}${S.focus ? " (focus from your teacher)" : ""}</div>` : "";
   let fb, head;
+  const unsimplified = correct && (S.prob.type === "fraction" ? !isSimplestFraction(given)
+    : S.prob.type === "fields" && S.prob.fields.some((f, i) => f.type === "fraction" && !isSimplestFraction(String(given).split("|")[i] || "")));
+  const lowNote = unsimplified ? `<div class="sol">In lowest terms: ${esc(S.prob.answerText)}</div>` : "";
   if (S.free) {
     const streakNote = S.streak >= S.goal ? `${S.streak} in a row.` : `${S.streak} of ${S.goal} in a row.`;
     if (correct && res.newlyMastered) fb = `<div class="fb good"><b>Correct! 🎉 You mastered “${esc(TITLES[S.idx])}”.</b><div class="sol">Keep practicing, or pick another topic.</div></div>`;
-    else if (correct) fb = `<div class="fb good"><b>Correct!</b> ${streakNote}</div>`;
+    else if (correct) fb = `<div class="fb good"><b>Correct!</b> ${streakNote}${lowNote}</div>`;
     else fb = `<div class="fb bad"><b>Not quite.</b> The answer is ${esc(S.prob.answerText)}. Your streak starts over.
           <div class="sol">${S.prob.solution.map(l => `<div>${l}</div>`).join("")}</div></div>`;
     S.focus = S.focusList.includes(S.idx);
@@ -853,7 +858,7 @@ async function submit(choice) {
     fb = `<div class="fb good"><b>Correct! 🎉 You mastered “${esc(TITLES[before.idx])}”.</b>${nextUp}</div>`;
     head = { ...before, streak: S.goal };
   } else if (correct) {
-    fb = `<div class="fb good"><b>Correct!</b> ${S.streak} of ${S.goal} in a row.</div>`;
+    fb = `<div class="fb good"><b>Correct!</b> ${S.streak} of ${S.goal} in a row.${lowNote}</div>`;
     head = { ...before, streak: S.streak };
   } else {
     fb = `<div class="fb bad"><b>Not quite.</b> The answer is ${esc(S.prob.answerText)}. Your streak starts over.

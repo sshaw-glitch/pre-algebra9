@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pre-Algebra — Mastery Practice</title>
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5a6688;--line:#d8dfee;--accent:#2457c5;--accent-soft:#e3ebfb;--warm:#9a5b00;--warm-soft:#fbecd2;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1526;--surface:#161e33;--ink:#e8edf9;--muted:#9aa7c7;--line:#2a3556;--accent:#7ea6ff;--accent-soft:#1f2e55;--warm:#f0b45a;--warm-soft:#3b2e14;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);padding:28px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.shell{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.back{color:var(--accent);text-decoration:none;font-weight:600}
+h1{margin:6px 0 0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
+.sub{margin:6px 0 0;color:var(--muted)}
+.how{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;gap:14px;align-items:center}
+.dots{display:flex;gap:6px;flex:none}.dots span{width:18px;height:18px;border-radius:50%;background:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.top{display:flex;gap:14px;align-items:center}
+.icon{flex:none;width:52px;height:52px;font-weight:800;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:1.6rem}
+.title{font-weight:700;font-size:1.2rem}
+.desc{color:var(--muted);font-size:.93rem;margin-top:2px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{flex:1;min-width:150px;text-align:center;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:10px;border:2px solid var(--accent)}
+.btn.hw{background:var(--accent);color:#fff}
+.btn.cls{color:var(--accent);background:transparent}
+.btn small{display:block;font-weight:500;font-size:.78rem;opacity:.85}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:520px){.icon{width:42px;height:42px;font-size:1.3rem}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <a class="back" href="../">‹ Pre-Algebra Homework</a>
+    <h1>Mastery Practice</h1>
+    <p class="sub">Pick a module. Use the same first and last name every time so your progress is saved.</p>
+  </header>
+  <div class="how"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div><b>Homework:</b> pick any topic and practice as much as you want. <b>In class:</b> skills unlock in order. Get <b>3 right in a row on the first try</b> to master a skill.</div></div>
+  <div id="list"></div>
+</div>
+<script>
+// ---------- TEACHER: add modules here ----------
+// Each module has a homework page and an in-class page (in-class only opens when B1 is checked in Mastery Settings).
+var MODULES = [
+  { icon: "x+x", title: "Combining Like Terms", desc: "Like terms, numbers, two variables, negatives, and distributing. 7 skills.",
+    homework: "clt-homework.html", inclass: "clt-inclass.html" },
+  { icon: "\uD83D\uDCC8", title: "Linear Equations", desc: "Plot points, slope, y-intercept, equations of lines, slope from 2 points, and graphing. 7 skills.",
+    homework: "lin-homework.html", inclass: "lin-inclass.html" }
+];
+// ------------------------------------------------
+(function () {
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  document.getElementById("list").innerHTML = MODULES.map(function (m) {
+    return '<div class="card" style="margin-bottom:14px"><div class="top"><span class="icon" aria-hidden="true">' + m.icon + '</span><div><div class="title">' + esc(m.title) +
+      '</div><div class="desc">' + esc(m.desc) + '</div></div></div><div class="btns">' +
+      '<a class="btn hw" href="' + esc(m.homework) + '">Homework<small>Any topic, anytime</small></a>' +
+      '<a class="btn cls" href="' + esc(m.inclass) + '">In Class<small>Only during class</small></a></div></div>';
+  }).join("");
+})();
+</script>
+</body>
+</html>

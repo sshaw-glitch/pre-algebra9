@@ -97,6 +97,24 @@
   label.fld span { flex:none; min-width:120px; font-weight:600; }
   label.fld input { flex:1 1 auto; min-width:0; width:100%; }
   svg.plane { max-width:420px; touch-action:manipulation; cursor:crosshair; }
+  .gp { background:#f6f8fc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:17px; }
+  .gp div { margin:3px 0; }
+  table.ptable { width:100%; border-collapse:collapse; table-layout:fixed; }
+  table.ptable th, table.ptable td { border:1px solid var(--line); padding:4px; vertical-align:top; white-space:normal; font-size:15px; }
+  table.ptable th:first-child, table.ptable td.pn { width:26px; text-align:center; color:var(--muted); }
+  table.ptable th:nth-child(2) { width:56%; }
+  table.ptable textarea { overflow:hidden; min-height:38px; }
+  table.ptable textarea, table.ptable input { width:100%; min-width:0; font-size:16px; padding:6px; border:1px solid var(--line); border-radius:6px; font-family:inherit; resize:vertical; }
+  table.ptable.model td { font-size:15px; }
+  .syms { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  button.sym { padding:6px 12px; font-size:18px; background:#eef2ff; color:var(--accent); min-width:44px; }
+  pre.pp { white-space:pre-wrap; font-family:inherit; font-size:14px; background:#f6f8fc; padding:8px; border-radius:8px; margin:6px 0; }
+  .tgrade { margin-top:6px; padding:6px 8px; border-radius:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px; }
+  .tgrade.claude { background:#efe7fb; } .tgrade.teach { background:#fff2cc; }
+  .tgrade input { font-size:15px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; min-width:0; }
+  .okt { color:var(--good); }
+  .row2 label.chk { flex:none; }
+  label.chk input { width:auto; margin:0; }
   label.chk { display:flex; gap:8px; align-items:center; color:var(--ink); font-size:16px; }
 </style>
 </head>
@@ -123,7 +141,7 @@ const isFreeTrack = t => /homework$/.test(String(t));       // homework pages = 
 const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = arr => arr[R(0, arr.length - 1)];
 const p = n => (n < 0 ? `(${n})` : `${n}`);                         // wrap negatives in parentheses
-const term = (a, b) => `${a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
+const term = (a, b) => `${a === 1 ? "" : a === -1 ? "−" : a}x` + (b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`);
 const r1 = n => Math.round(n * 10) / 10;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -161,7 +179,7 @@ function rightSVG(a, b, c) {
 const PL = { R: 8, u: 20, M: 22 }; PL.VB = 2 * PL.M + 2 * PL.R * PL.u;
 const PX = x => PL.M + (x + PL.R) * PL.u, PY = y => PL.M + (PL.R - y) * PL.u;
 let planeSeq = 0;
-function planeSVG({ lines = [], points = [], id = "" } = {}) {
+function planeSVG({ lines = [], points = [], polys = [], id = "" } = {}) {
   const { R, u, VB } = PL, cid = "clip" + (++planeSeq);
   let g = `<defs><clipPath id="${cid}"><rect x="${PX(-R)}" y="${PY(R)}" width="${2 * R * u}" height="${2 * R * u}"/></clipPath></defs>`;
   for (let i = -R; i <= R; i++) g += `<line x1="${PX(i)}" y1="${PY(-R)}" x2="${PX(i)}" y2="${PY(R)}" stroke="#d3d8e2" stroke-width="${i % 2 ? .6 : 1}"/><line x1="${PX(-R)}" y1="${PY(i)}" x2="${PX(R)}" y2="${PY(i)}" stroke="#d3d8e2" stroke-width="${i % 2 ? .6 : 1}"/>`;
@@ -172,6 +190,7 @@ function planeSVG({ lines = [], points = [], id = "" } = {}) {
     const y = x => (L.n * x) / L.d + L.b;
     g += `<line clip-path="url(#${cid})" x1="${PX(-R - 2)}" y1="${PY(y(-R - 2))}" x2="${PX(R + 2)}" y2="${PY(y(R + 2))}" stroke="${L.color || "#2f5bea"}" stroke-width="3" ${L.dash ? 'stroke-dasharray="8 6"' : ""}/>`;
   });
+  polys.forEach(Q => { g += `<polygon points="${Q.pts.map(p => `${PX(p[0])},${PY(p[1])}`).join(" ")}" fill="${Q.fill || "rgba(47,91,234,.10)"}" stroke="${Q.color || "#2f5bea"}" stroke-width="2.5" ${Q.dash ? 'stroke-dasharray="7 5"' : ""}/>`; });
   points.forEach(P => {
     g += `<circle cx="${PX(P.x)}" cy="${PY(P.y)}" r="${P.r || 5.5}" fill="${P.color || "#2f5bea"}" stroke="#fff" stroke-width="1.5"/>`;
     if (P.label) g += `<text x="${PX(P.x) + 8}" y="${PY(P.y) - 8}" font-size="13" font-weight="700" fill="${P.color || "#2f5bea"}">${P.label}</text>`;
@@ -529,8 +548,9 @@ const SIM = {
   },
   save() { store(this.key, JSON.stringify(this.db)); },
   fresh() {
-    const db = { settings: { open: true, goal: 3, flag: 5 }, progress: [], log: [] };
-    if (CONFIG.TEACHER_DEMO) this.seed(db);
+    const db = { settings: { open: true, goal: 3, flag: 5, pmax: 5, ppass: 4 }, progress: [], log: [], proofs: [] };
+    if (CONFIG.TEACHER_DEMO && !(typeof IS_PROOF !== "undefined" && IS_PROOF)) this.seed(db);
+    if (CONFIG.TEACHER_DEMO && typeof IS_PROOF !== "undefined" && IS_PROOF) this.seedProofs(db);
     return db;
   },
   reset() { this.db = this.fresh(); this.save(); },
@@ -552,8 +572,30 @@ const SIM = {
     const streak = Number(r.streakFor) === objective + 1 ? Number(r.streak) || 0 : 0;
     return { objective, path, focusList, streak, goal: Number(r.goal) || Number(db.settings.goal) || 3 };
   },
+  proofState(db, student, track) {
+    const max = Number(db.settings.pmax) || 5, pass = Number(db.settings.ppass) || 4, out = {};
+    (db.proofs || []).forEach(r => {
+      if (this.k(r.student) !== this.k(student) || r.track !== track) return;
+      const st = out[r.title] = out[r.title] || { tries: 0, passed: false, approved: false, best: 0 };
+      st.tries++; if (r.score >= pass) st.passed = true; if (r.approve) st.approved = true; st.best = Math.max(st.best, r.score);
+      if (r.reopen) { st.tries = 0; st.passed = false; }
+    });
+    Object.values(out).forEach(st => { st.locked = !st.approved && !st.passed && st.tries >= max; });
+    return { proofs: out, max, pass };
+  },
   call(params, body) {
-    const db = this.load();
+    const db = this.load(); db.proofs = db.proofs || [];
+    if (params && params.action === "proofs") return { ok: true, ...this.proofState(db, params.student, params.track) };
+    if (body && body.action === "proof") {
+      if (/class$/.test(body.track) && !db.settings.open) return { ok: false, closed: true };
+      const before = this.proofState(db, body.student, body.track), st = before.proofs[body.objTitle];
+      if (st && (st.approved || st.passed || st.locked)) return { ok: false, blocked: true, ...before };
+      db.proofs.push({ time: Date.now(), student: body.student.trim(), track: body.track, title: body.objTitle, attempt: (st ? st.tries : 0) + 1,
+        version: body.version, proof: body.proof, model: body.model, score: body.score, comments: body.comments,
+        claudeScore: "", claudeComments: "", teacherScore: "", teacherComments: "", approve: false, reopen: false, seconds: body.seconds });
+      this.save();
+      return { ok: true, ...this.proofState(db, body.student, body.track) };
+    }
     if (params && params.action === "status") return { ok: true, inClassOpen: !!db.settings.open };
     if (params) { const r = this.row(db, params.student, params.track); this.save(); return { ok: true, ...this.state(r, db) }; }
     if (/class$/.test(body.track) && !db.settings.open) return { ok: false, closed: true };
@@ -602,6 +644,16 @@ const SIM = {
         pct: r.tried ? Math.round(100 * r.right / r.tried) + "%" : "", missCur: misses[cur] || 0,
         tough: tough ? `${tough} (${tn} miss${tn === 1 ? "" : "es"})` : "", last: r.last };
     });
+  },
+  seedProofs(db) {   // one sample student with a passing proof and a weak one
+    const add = (student, i, rows) => { const pr = OBJECTIVES[i].gen(), g = gradeProof(pr, rows(pr));
+      db.proofs.push({ time: Date.now() - 86400000, student, track: CONFIG.PREFIX + "homework", title: OBJECTIVES[i].title, attempt: 1, version: pr.version,
+        proof: proofText(rows(pr)), model: proofText(pr.model), score: g.score, comments: g.comments.join(" "), claudeScore: "", claudeComments: "",
+        teacherScore: "", teacherComments: "", approve: false, reopen: false, seconds: 300 }); };
+    add("Maya Rivera", 0, pr => pr.model.map(m => ({ s: m[0], r: m[1] })));
+    add("Jordan Taylor", 0, pr => pr.model.slice(0, 3).map(m => ({ s: m[0], r: m[1] })));
+    Object.assign(db.proofs[0], { claudeScore: "4", claudeComments: "Complete and correct. Every statement has a valid reason, and the congruence is set up in the right order." });
+    Object.assign(db.proofs[1], { claudeScore: "1", claudeComments: "Good start: the givens and the first step are right. The proof stops before the triangles are shown congruent, so the conclusion is never reached." });
   },
   seed(db) {   // three sample students so the teacher view has something to show
     const t0 = Date.now() - 3 * 86400000;
@@ -672,6 +724,7 @@ function showError(msg) {
 
 async function start() {
   if (!S.student) return showLogin();
+  if (typeof IS_PROOF !== "undefined" && IS_PROOF) return startProofs();
   app.innerHTML = `<div class="card">Loading…</div>`;
   try {
     if (/class$/.test(CONFIG.TRACK)) {
@@ -784,7 +837,7 @@ function render(feedback = "", head = { idx: S.idx, streak: S.streak, focus: S.f
 /* click-to-plot: one point (plot) or two points (graphline) */
 function needPts() { return S.prob.type === "graphline" ? 2 : 1; }
 function drawPlane() {
-  const pr = S.prob, lines = [], pts = [];
+  const pr = S.prob, base = pr.base || {}, lines = [...(base.lines || [])], pts = [...(base.points || [])], polys = [...(base.polys || [])];
   if (pr.type === "graphline" && S.sel.length === 2 && S.sel[0][0] !== S.sel[1][0]) {
     const [[x1, y1], [x2, y2]] = S.sel; lines.push({ n: y2 - y1, d: x2 - x1, b: y1 - ((y2 - y1) / (x2 - x1)) * x1, color: S.answered ? (S.lastCorrect ? "#12804a" : "#b42318") : "#2f5bea" });
   }
@@ -793,7 +846,7 @@ function drawPlane() {
     else lines.push({ n: pr.answer.n, d: pr.answer.d, b: pr.answer.b, color: "#12804a", dash: true });
   }
   S.sel.forEach(([x, y]) => pts.push({ x, y, label: coord(x, y), color: S.answered ? (S.lastCorrect ? "#12804a" : "#b42318") : "#2f5bea" }));
-  document.getElementById("planeWrap").innerHTML = planeSVG({ lines, points: pts, id: "plane" });
+  document.getElementById("planeWrap").innerHTML = planeSVG({ lines, points: pts, polys, id: "plane" });
   const need = needPts();
   document.getElementById("selTxt").textContent = S.answered ? "" : S.sel.length ? `You picked ${S.sel.map(p => coord(...p)).join(" and ")}${S.sel.length < need ? " — tap one more point" : ""}` : `Tap the graph to plot ${need === 2 ? "two points" : "the point"}.`;
   if (!S.answered) document.getElementById("plane").addEventListener("click", planeClick);
@@ -894,7 +947,7 @@ function renderTeacher() {
         <select id="s_track"><option value="${CONFIG.PREFIX}homework" ${/homework$/.test(CONFIG.TRACK) ? "selected" : ""}>Homework</option>
         <option value="${CONFIG.PREFIX}class" ${/class$/.test(CONFIG.TRACK) ? "selected" : ""}>In class</option></select></div>
     </div>
-    <div class="card">
+    ${typeof IS_PROOF !== "undefined" && IS_PROOF ? "" : `<div class="card">
       <h2>Mastery Summary</h2>
       ${sum.map(s => `<div class="scard ${s.missCur >= flag ? "stuck" : ""}">
         <div class="shead"><b>${esc(s.student)}</b><span class="note">${trackName(s.track)} · ${s.mastered} mastered</span></div>
@@ -912,7 +965,23 @@ function renderTeacher() {
         <td><input class="cell" data-i="${i}" data-f="goal" type="number" inputmode="numeric" min="1" max="10" placeholder="${db.settings.goal}" value="${r.goal}"></td>
         <td><input class="cell wide" data-i="${i}" data-f="focus" type="text" placeholder="4, 6" value="${esc(r.focus)}"></td></tr>`; }).join("")}</table>
       <details style="margin-top:10px"><summary>Objective numbers</summary><ol class="objs">${TITLES.map(t => `<li>${esc(t)}</li>`).join("")}</ol></details>
-    </div>
+    </div>`}
+    ${typeof IS_PROOF !== "undefined" && IS_PROOF ? `<div class="card">
+      <h2>Mastery Proofs</h2>
+      <p class="note">Each try is one row. Purple = Claude (filled in when you ask Claude to "grade the proofs"). Yellow = yours.</p>
+      ${(db.proofs || []).slice().reverse().map((r, k) => { const i = db.proofs.length - 1 - k; return `<div class="scard">
+        <div class="shead"><b>${esc(r.student)}</b><span class="note">${esc(r.title)} · try ${r.attempt} · ${trackName(r.track)}</span></div>
+        <div>Auto score: <b class="${r.score >= (db.settings.ppass || 4) ? "okt" : "flagtxt"}">${r.score} / 4</b> <span class="note">${esc(r.comments)}</span></div>
+        <details><summary>Student proof</summary><pre class="pp">${esc(r.proof)}</pre></details>
+        <details><summary>Model proof</summary><pre class="pp">${esc(r.model)}</pre></details>
+        <div class="tgrade claude"><b>Claude score / comments:</b> <span class="note">${esc(r.claudeScore || "—")} ${esc(r.claudeComments || "")}</span></div>
+        <div class="tgrade teach"><label>Teacher score <input class="pcell" data-i="${i}" data-f="teacherScore" value="${esc(r.teacherScore)}" style="width:50px"></label>
+          <input class="pcell" data-i="${i}" data-f="teacherComments" placeholder="Teacher comments" value="${esc(r.teacherComments)}" style="flex:1"></div>
+        <div class="row2" style="justify-content:flex-start;gap:18px">
+          <label class="chk"><input type="checkbox" class="pchk" data-i="${i}" data-f="approve" ${r.approve ? "checked" : ""}> Approve mastery</label>
+          <label class="chk"><input type="checkbox" class="pchk" data-i="${i}" data-f="reopen" ${r.reopen ? "checked" : ""}> Reopen (5 more tries)</label></div>
+      </div>`; }).join("") || `<p class="note">No proofs yet.</p>`}
+    </div>` : ""}
     <div class="card">
       <h2>Mastery Log <span class="note">(latest 12)</span></h2>
       ${db.log.slice(-12).reverse().map(l => `<div class="lrow ${l.correct ? "ok" : "no"}"><span>${l.correct ? "✓" : "✗"} <b>${esc(l.student)}</b> · ${esc(l.objective)}</span>
@@ -929,6 +998,8 @@ function renderTeacher() {
     r[f] = f === "obj" ? Math.min(TOTAL, Math.max(1, Number(v) || 1)) : f === "goal" ? (v ? Number(v) : "") : v;
     SIM.save(); renderTeacher();
   });
+  app.querySelectorAll("input.pcell").forEach(inp => inp.onchange = () => { db.proofs[inp.dataset.i][inp.dataset.f] = inp.value; SIM.save(); });
+  app.querySelectorAll("input.pchk").forEach(inp => inp.onchange = () => { db.proofs[inp.dataset.i][inp.dataset.f] = inp.checked; SIM.save(); });
   document.getElementById("reset").onclick = () => { SIM.reset(); renderTeacher(); };
 }
 

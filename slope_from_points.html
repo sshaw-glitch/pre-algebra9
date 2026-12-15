@@ -52,6 +52,8 @@ details p{margin:6px 0}
 .inrow{display:flex;gap:8px;flex-wrap:wrap}
 .inrow input{flex:1 1 180px;min-width:0;font:600 1.1rem var(--font);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .inrow input:focus{border-color:var(--accent);outline:none}
+div.chip.placed.miss{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.val.miss{color:var(--bad);background:var(--bad-soft)}
 .val{font-weight:700;font-size:1.05rem;color:var(--good);background:var(--good-soft);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
 .fb{border-radius:10px;padding:9px 13px;font-size:.93rem;border:1px solid}
 .fb.bad{background:var(--bad-soft);border-color:var(--bad)}
@@ -75,7 +77,7 @@ details p{margin:6px 0}
 <div class="shell">
   <a href="./" style="color:var(--accent,#2457c5);font-weight:600;text-decoration:none;align-self:flex-start">← All pages</a>
   <header class="top">
-    <div><h1>Slope From Two Points</h1><p>Plot the points, then use the slope formula. Each part must be correct to move on.</p></div>
+    <div><h1>Slope From Two Points</h1><p>Plot the points, then use the slope formula. You get one try on each part. If it's wrong, you'll see the right answer and move on.</p></div>
     <div class="stats" id="stats" aria-live="polite"></div>
   </header>
   <div class="card who">
@@ -93,7 +95,7 @@ details p{margin:6px 0}
   <section class="card lower">
     <div class="lowerhead"><h2>All 30 questions</h2></div>
     <div class="map" id="map"></div>
-    <div class="key"><span>Green: every part right on the first try</span><span>Yellow: needed retries</span><span>Blue: in progress</span></div>
+    <div class="key"><span>Green: every part right on the first try</span><span>Yellow: some parts wrong</span><span>Blue: in progress</span></div>
   </section>
 </div>
 <script>
@@ -124,6 +126,9 @@ details p{margin:6px 0}
     return { id: id, lvl: lvl, p: [{ x: x1, y: y1 }, { x: x2, y: y2 }], dy: dy, dx: ddx, sn: sn, sd: sd,
       reA: new RegExp("^" + pairRe(y2, y1) + "/" + pairRe(x2, x1) + "$"), reB: new RegExp("^" + pairRe(y1, y2) + "/" + pairRe(x1, x2) + "$") };
   }
+  function par(v) { return v < 0 ? "(" + num(v) + ")" : "" + v; }
+  function rightEq(q) { return "(" + q.p[1].y + "\u2212" + par(q.p[0].y) + ")/(" + q.p[1].x + "\u2212" + par(q.p[0].x) + ")"; }
+  function rightVal(q) { return q.sd === 1 ? num(q.sn) : num(q.sn) + "/" + q.sd; }
   var BANK = []; for (var i = 1; i <= N; i++) BANK.push(build(i));
 
   // ---------- checking answers ----------
@@ -166,17 +171,16 @@ details p{margin:6px 0}
     var q = cur(), a = ans(q); if (ui.qid !== q.id) { ui.qid = q.id; ui.sel = null; ui.msg = ""; ui.wrong = null; ui.val = ""; }
     $("qnum").textContent = "Question " + q.id + " of " + N; $("level").textContent = LEVELS[q.lvl]; $("planebox").innerHTML = plane(q, a);
     var h = "<h2>Part 1: Place the points</h2><p>Drag each point onto the grid, or tap a point and then tap the grid.</p><div class=\"tray\">";
-    q.p.forEach(function (c, k) { h += '<div class="chip' + (a.d[k] ? " placed" : ui.sel === k ? " sel" : "") + '" data-k="' + k + '" tabindex="' + (a.d[k] ? -1 : 0) + '" role="button">Point ' + (k + 1) + " " + pt(c.x, c.y) + (a.d[k] ? " \u2713" : "") + "</div>"; });
+    q.p.forEach(function (c, k) { h += '<div class="chip' + (a.d[k] ? (a.w[k] ? " placed miss" : " placed") : ui.sel === k ? " sel" : "") + '" data-k="' + k + '" tabindex="' + (a.d[k] ? -1 : 0) + '" role="button">Point ' + (k + 1) + " " + pt(c.x, c.y) + (a.d[k] ? (a.w[k] ? " \u2717" : " \u2713") : "") + "</div>"; });
     h += "</div>";
     var p1 = a.d[0] && a.d[1], fi = p1 ? a.d.indexOf(0, 2) : -1;
-    if (!p1 && ui.msg) h += '<div class="fb bad">' + ui.msg + "</div>";
+    if (ui.msg) h += '<div class="fb bad">' + ui.msg + "</div>";
     h += '<h2>Part 2: Find the slope</h2><div class="formula">slope = (y\u2082 \u2212 y\u2081) \u00F7 (x\u2082 \u2212 x\u2081)</div><details><summary>How to type your answers</summary><p>Put your numbers into the formula, like <b>(10-3)/(6-1)</b>. Use parentheses around the top and the bottom. Put a negative number in parentheses when it comes after a minus sign, like <b>5-(-3)</b>.</p><p>Then type what it equals as a whole number, a fraction like <b>3/2</b>, or a decimal.</p></details>';
     [["Write the slope formula with the numbers from your points.", "example: (10-3)/(6-1)"], ["What does it equal?", "a number or a fraction"]].forEach(function (L, j) {
       var i = j + 2, done = a.d[i], act = i === fi;
       h += '<div class="row' + (done || act ? "" : " off") + '"><label for="in' + i + '"><b>' + (j + 1) + ".</b> " + L[0] + "</label>";
-      if (done) h += '<div class="val">' + esc(a.x[i]) + " \u2713</div>";
+      if (done) h += a.w[i] ? '<div class="val miss">' + esc(a.x[i]) + ' \u2717</div><div class="fb bad">Not correct. The right answer is <b>' + esc(i === 2 ? rightEq(q) : rightVal(q)) + "</b>.</div>" : '<div class="val">' + esc(a.x[i]) + " \u2713</div>";
       else h += '<div class="inrow"><input id="in' + i + '" data-i="' + i + '" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="' + L[1] + '"' + (act ? "" : " disabled") + '><button type="button" class="btn go" data-i="' + i + '"' + (act ? "" : " disabled") + ">Submit</button></div>";
-      if (act && ui.msg) h += '<div class="fb bad">' + ui.msg + "</div>";
       h += "</div>";
     });
     if (complete(q)) h += '<div class="fb good"><b>Question finished.</b></div>' + (state.pos < N - 1 ? '<button type="button" class="btn" id="next">Next question</button>' : "<p>That was the last question.</p>");
@@ -195,19 +199,19 @@ details p{margin:6px 0}
 
   // ---------- answering ----------
   function needName() { if ((state.name || "").trim()) return false; setSync("Type your name first, then answer."); nameEl.focus(); return true; }
-  function finish() { ui.msg = ""; ui.wrong = null; ui.val = ""; ui.focus = true; save(); render(); send(); }
+  function finish(keep) { if (!keep) { ui.msg = ""; ui.pmsg = false; } ui.wrong = null; ui.val = ""; ui.focus = true; save(); render(); send(); }
   function place(k, cx, cy) {
     var R = $("plane").getBoundingClientRect(), q = cur(), a = ans(q), P = q.p[k];
     if (a.d[k] || cx < R.left || cx > R.right || cy < R.top || cy > R.bottom || needName()) return;
     var f = 440 / R.width, gx = Math.round(((cx - R.left) * f - 220) / 20), gy = Math.round((220 - (cy - R.top) * f) / 20);
     if (Math.abs(gx) > 10 || Math.abs(gy) > 10) { ui.msg = "Drop the point inside the grid."; ui.wrong = null; render(); return; }
     if (gx === P.x && gy === P.y) { a.d[k] = 1; ui.sel = null; finish(); }
-    else { a.w[k]++; ui.wrong = { x: gx, y: gy }; ui.msg = "Not correct. Try again."; save(); render(); }
+    else { a.w[k]++; a.d[k] = 1; ui.sel = null; finish(); ui.msg = "Not correct. Point " + (k + 1) + " goes at " + pt(P.x, P.y) + ". It has been placed for you."; ui.pmsg = true; ui.wrong = { x: gx, y: gy }; render(); }
   }
   function submit(i) {
     var q = cur(), a = ans(q), inp = $("in" + i); if (!inp || !inp.value.trim() || a.d[i] || needName()) return;
     if ((i === 2 ? checkEq : checkVal)(q, inp.value)) { a.d[i] = 1; a.x[i] = inp.value.trim().slice(0, 40); finish(); }
-    else { a.w[i]++; ui.val = inp.value; ui.msg = "Not correct. Try again."; ui.focus = true; save(); render(); }
+    else { a.w[i]++; a.d[i] = 1; a.x[i] = inp.value.trim().slice(0, 40); finish(); }
   }
   var drag = null;
   $("panel").addEventListener("pointerdown", function (e) {

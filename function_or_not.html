@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12/16 - Function or Not?</title>
+<style>
+:root{--bg:#fff;--surface:#fff;--ink:#1f2328;--muted:#555b63;--line:#c9ced6;--accent:#1d4ed8;--accent-ink:#fff;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font);padding:24px 16px 56px}
+.shell{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{margin:0;font-size:2rem;line-height:1.15}
+h2{margin:0 0 12px;font-size:1.35rem}
+.sub{margin:4px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.eq{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.eq .t{font-size:1.6rem;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid .card{align-items:center}
+.num{font-weight:700;color:var(--muted);align-self:flex-start}
+.eq .num{align-self:center;margin-right:12px}
+.pick{display:flex;gap:10px;flex-wrap:wrap}
+.pick button{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:0 18px;border-radius:22px;cursor:pointer;background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.pick button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pick button:disabled{cursor:default}
+.xy{width:200px;border-collapse:separate;border-spacing:0;border:2px solid var(--ink)}
+.xy th,.xy td{height:34px;text-align:center;font-size:20px;border-bottom:1px solid var(--ink);width:50%}
+.xy th{border-bottom:2px solid var(--ink)}
+.xy td:first-child,.xy th:first-child{border-right:2px solid var(--ink)}
+.xy tr:last-child td{border-bottom:none}
+input[type=text]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%;max-width:280px}
+input[type=text]:focus-visible,.pick button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#go{font:inherit;font-weight:700;padding:12px 22px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+#go:disabled{opacity:.5;cursor:default}
+.note{color:var(--muted);font-size:.95rem}
+#result{font-size:1.3rem;font-weight:700}
+svg{max-width:100%;height:auto}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <h1>Function or Not?</h1>
+    <p class="sub">Identify whether each is a function.</p>
+  </header>
+  <div class="card"><label for="nm"><b>Your name</b></label><input type="text" id="nm" autocomplete="off"></div>
+  <section><h2>Equations</h2><div id="eqs" style="display:flex;flex-direction:column;gap:14px"></div></section>
+  <section><h2>Graphs</h2><div id="grs" class="grid"></div></section>
+  <section><h2>xy Charts</h2><div id="tbs" class="grid"></div></section>
+  <div><button id="go">Submit my homework</button> <span class="note" id="msg"></span></div>
+  <div id="result" role="status"></div>
+</div>
+<script>
+(function () {
+  // ---------- TEACHER: results go to the Pre Algebra Homework workbook ----------
+  var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7Isjdt3vat9UEwJe2bDkd5rQmpwIpBsI_NTg1D_knF8O1pWNTgnZu3HUIxbIm96Lh/exec";
+  var TAB_NAME = "12/16 - Function or Not?";
+  var KEY = "function_or_not_1216.v1";
+  // a: 1 = Function, 0 = Not a function
+  var Q = [{"k": "eq", "t": "y = 3x − 2", "a": 1}, {"k": "eq", "t": "x = 4", "a": 0}, {"k": "eq", "t": "y = x²", "a": 1}, {"k": "eq", "t": "x² + y² = 9", "a": 0}, {"k": "eq", "t": "y = −2x + 7", "a": 1}, {"k": "gr", "svg": "<svg width=\"200\" height=\"200\" viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Graph 6\"><path d=\"M10.0 10.0V190.0M10.0 10.0H190.0M28.0 10.0V190.0M10.0 28.0H190.0M46.0 10.0V190.0M10.0 46.0H190.0M64.0 10.0V190.0M10.0 64.0H190.0M82.0 10.0V190.0M10.0 82.0H190.0M100.0 10.0V190.0M10.0 100.0H190.0M118.0 10.0V190.0M10.0 118.0H190.0M136.0 10.0V190.0M10.0 136.0H190.0M154.0 10.0V190.0M10.0 154.0H190.0M172.0 10.0V190.0M10.0 172.0H190.0M190.0 10.0V190.0M10.0 190.0H190.0\" stroke=\"#D0D4DA\" stroke-width=\"1\" fill=\"none\"/><path d=\"M6.0 100.0H194.0M100.0 6.0V194.0\" stroke=\"#1F2328\" stroke-width=\"1.5\" fill=\"none\"/><path d=\"M28.0 10.0 L172.0 154.0\" stroke=\"#1F2328\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "a": 1}, {"k": "gr", "svg": "<svg width=\"200\" height=\"200\" viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Graph 7\"><path d=\"M10.0 10.0V190.0M10.0 10.0H190.0M28.0 10.0V190.0M10.0 28.0H190.0M46.0 10.0V190.0M10.0 46.0H190.0M64.0 10.0V190.0M10.0 64.0H190.0M82.0 10.0V190.0M10.0 82.0H190.0M100.0 10.0V190.0M10.0 100.0H190.0M118.0 10.0V190.0M10.0 118.0H190.0M136.0 10.0V190.0M10.0 136.0H190.0M154.0 10.0V190.0M10.0 154.0H190.0M172.0 10.0V190.0M10.0 172.0H190.0M190.0 10.0V190.0M10.0 190.0H190.0\" stroke=\"#D0D4DA\" stroke-width=\"1\" fill=\"none\"/><path d=\"M6.0 100.0H194.0M100.0 6.0V194.0\" stroke=\"#1F2328\" stroke-width=\"1.5\" fill=\"none\"/><path d=\"M163.0 82.0 L162.9 78.7 L162.7 75.4 L162.2 72.1 L161.6 68.9 L160.9 65.7 L159.9 62.5 L158.8 59.4 L157.6 56.4 L156.1 53.4 L154.6 50.5 L152.8 47.7 L151.0 45.0 L149.0 42.4 L146.8 39.8 L144.5 37.5 L142.2 35.2 L139.6 33.0 L137.0 31.0 L134.3 29.2 L131.5 27.4 L128.6 25.9 L125.6 24.4 L122.6 23.2 L119.5 22.1 L116.3 21.1 L113.1 20.4 L109.9 19.8 L106.6 19.3 L103.3 19.1 L100.0 19.0 L96.7 19.1 L93.4 19.3 L90.1 19.8 L86.9 20.4 L83.7 21.1 L80.5 22.1 L77.4 23.2 L74.4 24.4 L71.4 25.9 L68.5 27.4 L65.7 29.2 L63.0 31.0 L60.4 33.0 L57.8 35.2 L55.5 37.5 L53.2 39.8 L51.0 42.4 L49.0 45.0 L47.2 47.7 L45.4 50.5 L43.9 53.4 L42.4 56.4 L41.2 59.4 L40.1 62.5 L39.1 65.7 L38.4 68.9 L37.8 72.1 L37.3 75.4 L37.1 78.7 L37.0 82.0 L37.1 85.3 L37.3 88.6 L37.8 91.9 L38.4 95.1 L39.1 98.3 L40.1 101.5 L41.2 104.6 L42.4 107.6 L43.9 110.6 L45.4 113.5 L47.2 116.3 L49.0 119.0 L51.0 121.6 L53.2 124.2 L55.5 126.5 L57.8 128.8 L60.4 131.0 L63.0 133.0 L65.7 134.8 L68.5 136.6 L71.4 138.1 L74.4 139.6 L77.4 140.8 L80.5 141.9 L83.7 142.9 L86.9 143.6 L90.1 144.2 L93.4 144.7 L96.7 144.9 L100.0 145.0 L103.3 144.9 L106.6 144.7 L109.9 144.2 L113.1 143.6 L116.3 142.9 L119.5 141.9 L122.6 140.8 L125.6 139.6 L128.6 138.1 L131.5 136.6 L134.3 134.8 L137.0 133.0 L139.6 131.0 L142.2 128.8 L144.5 126.5 L146.8 124.2 L149.0 121.6 L151.0 119.0 L152.8 116.3 L154.6 113.5 L156.1 110.6 L157.6 107.6 L158.8 104.6 L159.9 101.5 L160.9 98.3 L161.6 95.1 L162.2 91.9 L162.7 88.6 L162.9 85.3 L163.0 82.0Z\" stroke=\"#1F2328\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "a": 0}, {"k": "gr", "svg": "<svg width=\"200\" height=\"200\" viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Graph 8\"><path d=\"M10.0 10.0V190.0M10.0 10.0H190.0M28.0 10.0V190.0M10.0 28.0H190.0M46.0 10.0V190.0M10.0 46.0H190.0M64.0 10.0V190.0M10.0 64.0H190.0M82.0 10.0V190.0M10.0 82.0H190.0M100.0 10.0V190.0M10.0 100.0H190.0M118.0 10.0V190.0M10.0 118.0H190.0M136.0 10.0V190.0M10.0 136.0H190.0M154.0 10.0V190.0M10.0 154.0H190.0M172.0 10.0V190.0M10.0 172.0H190.0M190.0 10.0V190.0M10.0 190.0H190.0\" stroke=\"#D0D4DA\" stroke-width=\"1\" fill=\"none\"/><path d=\"M6.0 100.0H194.0M100.0 6.0V194.0\" stroke=\"#1F2328\" stroke-width=\"1.5\" fill=\"none\"/><path d=\"M22.6 24.7 L24.5 36.9 L26.5 48.3 L28.4 59.0 L30.3 68.9 L32.3 78.1 L34.2 86.6 L36.1 94.4 L38.1 101.5 L40.0 108.0 L42.0 113.9 L43.9 119.2 L45.8 123.9 L47.8 128.0 L49.7 131.6 L51.6 134.7 L53.6 137.2 L55.5 139.3 L57.4 140.9 L59.4 142.1 L61.3 142.8 L63.2 143.2 L65.2 143.1 L67.1 142.7 L69.0 142.0 L71.0 140.9 L72.9 139.6 L74.8 137.9 L76.8 136.0 L78.7 133.8 L80.7 131.5 L82.6 128.9 L84.5 126.1 L86.5 123.2 L88.4 120.2 L90.3 117.0 L92.3 113.7 L94.2 110.4 L96.1 106.9 L98.1 103.5 L100.0 100.0 L101.9 96.5 L103.9 93.1 L105.8 89.6 L107.7 86.3 L109.7 83.0 L111.6 79.8 L113.5 76.8 L115.5 73.9 L117.4 71.1 L119.3 68.5 L121.3 66.2 L123.2 64.0 L125.2 62.1 L127.1 60.4 L129.0 59.1 L131.0 58.0 L132.9 57.3 L134.8 56.9 L136.8 56.8 L138.7 57.2 L140.6 57.9 L142.6 59.1 L144.5 60.7 L146.4 62.8 L148.4 65.3 L150.3 68.4 L152.2 72.0 L154.2 76.1 L156.1 80.8 L158.1 86.1 L160.0 92.0 L161.9 98.5 L163.9 105.6 L165.8 113.4 L167.7 121.9 L169.7 131.1 L171.6 141.0 L173.5 151.7 L175.5 163.1 L177.4 175.3\" stroke=\"#1F2328\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "a": 1}, {"k": "gr", "svg": "<svg width=\"200\" height=\"200\" viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Graph 9\"><path d=\"M10.0 10.0V190.0M10.0 10.0H190.0M28.0 10.0V190.0M10.0 28.0H190.0M46.0 10.0V190.0M10.0 46.0H190.0M64.0 10.0V190.0M10.0 64.0H190.0M82.0 10.0V190.0M10.0 82.0H190.0M100.0 10.0V190.0M10.0 100.0H190.0M118.0 10.0V190.0M10.0 118.0H190.0M136.0 10.0V190.0M10.0 136.0H190.0M154.0 10.0V190.0M10.0 154.0H190.0M172.0 10.0V190.0M10.0 172.0H190.0M190.0 10.0V190.0M10.0 190.0H190.0\" stroke=\"#D0D4DA\" stroke-width=\"1\" fill=\"none\"/><path d=\"M6.0 100.0H194.0M100.0 6.0V194.0\" stroke=\"#1F2328\" stroke-width=\"1.5\" fill=\"none\"/><path d=\"M46.0 190.0 L46.0 10.0\" stroke=\"#1F2328\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "a": 0}, {"k": "gr", "svg": "<svg width=\"200\" height=\"200\" viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Graph 10\"><path d=\"M10.0 10.0V190.0M10.0 10.0H190.0M28.0 10.0V190.0M10.0 28.0H190.0M46.0 10.0V190.0M10.0 46.0H190.0M64.0 10.0V190.0M10.0 64.0H190.0M82.0 10.0V190.0M10.0 82.0H190.0M100.0 10.0V190.0M10.0 100.0H190.0M118.0 10.0V190.0M10.0 118.0H190.0M136.0 10.0V190.0M10.0 136.0H190.0M154.0 10.0V190.0M10.0 154.0H190.0M172.0 10.0V190.0M10.0 172.0H190.0M190.0 10.0V190.0M10.0 190.0H190.0\" stroke=\"#D0D4DA\" stroke-width=\"1\" fill=\"none\"/><path d=\"M6.0 100.0H194.0M100.0 6.0V194.0\" stroke=\"#1F2328\" stroke-width=\"1.5\" fill=\"none\"/><path d=\"M10.0 136.0 L118.0 136.0\" stroke=\"#1F2328\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M118.0 82.0 L190.0 10.0\" stroke=\"#1F2328\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"118.0\" cy=\"136.0\" r=\"5\" fill=\"#1F2328\" stroke=\"#1F2328\" stroke-width=\"2.5\"/><circle cx=\"118.0\" cy=\"82.0\" r=\"5\" fill=\"#FFFFFF\" stroke=\"#1F2328\" stroke-width=\"2.5\"/></svg>", "a": 1}, {"k": "tb", "x": [1, 2, 3, 4], "y": [2, 4, 6, 8], "a": 1}, {"k": "tb", "x": [3, 3, 4, 5], "y": [1, 2, 3, 4], "a": 0}, {"k": "tb", "x": [0, 1, 2, 3], "y": [5, 5, 5, 5], "a": 1}, {"k": "tb", "x": [1, 2, 1, 3], "y": [4, 5, 6, 7], "a": 0}, {"k": "tb", "x": [-1, 0, 1, 2], "y": [1, 0, 1, 4], "a": 1}];
+  var LABEL = ["Not a function", "Function"];
+
+  var nm = document.getElementById("nm"), go = document.getElementById("go"), msg = document.getElementById("msg"), res = document.getElementById("result");
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  var st = load(); st.ans = st.ans || {};
+  function device() {
+    try { var d = localStorage.getItem("deviceCode.v1"); if (!d) { d = Math.random().toString(36).slice(2, 8); localStorage.setItem("deviceCode.v1", d); } return d; } catch (e) { return "none"; }
+  }
+  var TKEY = KEY + ".sec", activeSec = 0, lastAct = Date.now();
+  try { activeSec = +localStorage.getItem(TKEY) || 0; } catch (e) {}
+  ["pointerdown", "keydown", "input"].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, true); });
+  setInterval(function () { if (document.visibilityState === "visible" && Date.now() - lastAct < 60000) { activeSec++; if (activeSec % 10 === 0) { try { localStorage.setItem(TKEY, activeSec); } catch (e) {} } } }, 1000);
+
+  function buttons(i) {
+    return '<div class="pick" role="group" aria-label="Question ' + (i + 1) + '"><button type="button" data-i="' + i + '" data-v="1">Function</button><button type="button" data-i="' + i + '" data-v="0">Not a function</button></div>';
+  }
+  Q.forEach(function (q, i) {
+    var c = document.createElement("div"), n = '<span class="num">' + (i + 1) + '.</span>';
+    if (q.k === "eq") {
+      c.className = "card eq";
+      c.innerHTML = '<div style="display:flex;align-items:center">' + n + '<span class="t">' + q.t + '</span></div>' + buttons(i);
+      document.getElementById("eqs").appendChild(c);
+    } else if (q.k === "gr") {
+      c.className = "card"; c.innerHTML = n + q.svg + buttons(i);
+      document.getElementById("grs").appendChild(c);
+    } else {
+      var rows = q.x.map(function (x, j) { return "<tr><td>" + x + "</td><td>" + q.y[j] + "</td></tr>"; }).join("");
+      c.className = "card";
+      c.innerHTML = n + '<table class="xy"><thead><tr><th scope="col">x</th><th scope="col">y</th></tr></thead><tbody>' + rows + "</tbody></table>" + buttons(i);
+      document.getElementById("tbs").appendChild(c);
+    }
+  });
+  function paint() {
+    document.querySelectorAll(".pick button").forEach(function (b) {
+      var on = String(st.ans[b.getAttribute("data-i")]) === b.getAttribute("data-v");
+      b.className = on ? "on" : ""; b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function lockAll() { document.querySelectorAll("input, button").forEach(function (e) { e.disabled = true; }); }
+  function score() { var s = 0; Q.forEach(function (q, i) { if (st.ans[i] === q.a) s++; }); return s; }
+  function showDone() { var s = score(); res.textContent = "Score: " + s + " out of " + Q.length; return s; }
+  function send(s) {
+    var answers = [], correct = [];
+    Q.forEach(function (q, i) { answers.push(st.ans[i] == null ? "(blank)" : LABEL[st.ans[i]]); correct.push(st.ans[i] === q.a); });
+    try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
+    var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct,
+      device: device(), minutes: Math.round(activeSec / 60), score: s, total: Q.length };
+    fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function () { msg.textContent = "Submitted. You are done."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
+  }
+
+  nm.value = st.name || "";
+  paint();
+  if (st.done) { nm.value = st.done.name; lockAll(); showDone(); msg.textContent = "You already submitted this homework."; }
+  else {
+    nm.addEventListener("input", function () { st.name = nm.value; save(st); });
+    document.querySelector(".shell").addEventListener("click", function (e) {
+      var b = e.target.closest(".pick button"); if (!b) return;
+      st.ans[b.getAttribute("data-i")] = +b.getAttribute("data-v"); save(st); paint();
+    });
+    var armed = false;
+    go.addEventListener("click", function () {
+      if (!nm.value.trim()) { msg.textContent = "Type your name first."; nm.focus(); return; }
+      var open = Q.map(function (q, i) { return st.ans[i] == null ? i + 1 : 0; }).filter(Boolean);
+      if (open.length && !armed) { armed = true; msg.textContent = "You did not answer: " + open.join(", ") + ". Click Submit again to turn it in now."; return; }
+      st.done = { name: nm.value.trim() }; save(st);
+      lockAll(); send(showDone());
+      res.scrollIntoView({ block: "center" });
+    });
+  }
+})();
+</script>
+</body>
+</html>

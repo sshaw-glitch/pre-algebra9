@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>12/16 - Function or Not?</title>
 <style>
-:root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5a6688;--line:#d8dfee;--accent:#2457c5;--accent-ink:#fff;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1526;--surface:#161e33;--ink:#e8edf9;--muted:#9aa7c7;--line:#2a3556;--accent:#7ea6ff;--accent-ink:#0e1526;color-scheme:dark}}
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5a6688;--line:#d8dfee;--accent:#2457c5;--accent-ink:#fff;--good:#1b7a45;--good-soft:#def3e6;--bad:#b3261e;--bad-soft:#fbe5e3;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1526;--surface:#161e33;--ink:#e8edf9;--muted:#9aa7c7;--line:#2a3556;--accent:#7ea6ff;--accent-ink:#0e1526;--good:#5fd38d;--good-soft:#15352a;--bad:#ff8a80;--bad-soft:#3d1f22;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font);padding:24px 16px 56px}
 .shell{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
@@ -35,6 +35,12 @@ input[type=text]:focus-visible,.pick button:focus-visible{outline:3px solid var(
 #go:disabled{opacity:.5;cursor:default}
 .note{color:var(--muted);font-size:.95rem}
 #result{font-size:1.3rem;font-weight:700}
+.card.right{border-color:var(--good);background:var(--good-soft)}
+.card.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.mark{font-weight:700;display:none}
+.eq .mark{flex-basis:100%}
+.right .mark{display:block;color:var(--good)}.wrong .mark{display:block;color:var(--bad)}
+#again{font:inherit;font-weight:700;padding:12px 22px;border:2px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--accent);cursor:pointer;display:none}
 svg{max-width:100%;height:auto}
 </style>
 </head>
@@ -48,7 +54,7 @@ svg{max-width:100%;height:auto}
   <section><h2>Equations</h2><div id="eqs" style="display:flex;flex-direction:column;gap:14px"></div></section>
   <section><h2>Graphs</h2><div id="grs" class="grid"></div></section>
   <section><h2>xy Charts</h2><div id="tbs" class="grid"></div></section>
-  <div><button id="go">Submit my homework</button> <span class="note" id="msg"></span></div>
+  <div><button id="go">Submit my homework</button> <button id="again" type="button">Try again</button> <span class="note" id="msg"></span></div>
   <div id="result" role="status"></div>
 </div>
 <script>
@@ -74,10 +80,10 @@ svg{max-width:100%;height:auto}
   setInterval(function () { if (document.visibilityState === "visible" && Date.now() - lastAct < 60000) { activeSec++; if (activeSec % 10 === 0) { try { localStorage.setItem(TKEY, activeSec); } catch (e) {} } } }, 1000);
 
   function buttons(i) {
-    return '<div class="pick" role="group" aria-label="Question ' + (i + 1) + '"><button type="button" data-i="' + i + '" data-v="1">Function</button><button type="button" data-i="' + i + '" data-v="0">Not a function</button></div>';
+    return '<div class="pick" role="group" aria-label="Question ' + (i + 1) + '"><button type="button" data-i="' + i + '" data-v="1">Function</button><button type="button" data-i="' + i + '" data-v="0">Not a function</button></div><div class="mark" aria-live="polite"></div>';
   }
   Q.forEach(function (q, i) {
-    var c = document.createElement("div"), n = '<span class="num">' + (i + 1) + '.</span>';
+    var c = document.createElement("div"); c.id = "q" + i; var n = '<span class="num">' + (i + 1) + '.</span>';
     if (q.k === "eq") {
       c.className = "card eq";
       c.innerHTML = '<div style="display:flex;align-items:center">' + n + '<span class="t">' + q.t + '</span></div>' + buttons(i);
@@ -98,38 +104,59 @@ svg{max-width:100%;height:auto}
       b.className = on ? "on" : ""; b.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
-  function lockAll() { document.querySelectorAll("input, button").forEach(function (e) { e.disabled = true; }); }
+  function lockAll() { document.querySelectorAll(".pick button, #nm, #go").forEach(function (e) { e.disabled = true; }); }
+  function unlockAll() { document.querySelectorAll(".pick button, #nm, #go").forEach(function (e) { e.disabled = false; }); }
   function score() { var s = 0; Q.forEach(function (q, i) { if (st.ans[i] === q.a) s++; }); return s; }
-  function showDone() { var s = score(); res.textContent = "Score: " + s + " out of " + Q.length; return s; }
+  function marks(show) {
+    Q.forEach(function (q, i) {
+      var c = document.getElementById("q" + i), base = q.k === "eq" ? "card eq" : "card";
+      if (!show) { c.className = base; return; }
+      var ok = st.ans[i] === q.a;
+      c.className = base + (ok ? " right" : " wrong");
+      c.querySelector(".mark").textContent = ok ? "Right!" : (st.ans[i] == null ? "Wrong (no answer)" : "Wrong");
+    });
+  }
+  function showDone() {
+    var s = score(); marks(true);
+    res.textContent = "Score: " + s + " out of " + Q.length + (st.attempt > 1 ? " (try " + st.attempt + ")" : "");
+    document.getElementById("again").style.display = "inline-block";
+    return s;
+  }
   function send(s) {
     var answers = [], correct = [];
     Q.forEach(function (q, i) { answers.push(st.ans[i] == null ? "(blank)" : LABEL[st.ans[i]]); correct.push(st.ans[i] === q.a); });
     try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
     var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct,
-      device: device(), minutes: Math.round(activeSec / 60), score: s, total: Q.length };
+      device: device(), minutes: Math.round(activeSec / 60), score: s, total: Q.length, attempt: st.attempt };
     fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
-      .then(function () { msg.textContent = "Submitted. You are done."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
+      .then(function () { msg.textContent = "Submitted. Red ones are wrong. Click Try again to do it again."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
   }
 
+  st.attempt = st.attempt || 1;
   nm.value = st.name || "";
   paint();
-  if (st.done) { nm.value = st.done.name; lockAll(); showDone(); msg.textContent = "You already submitted this homework."; }
-  else {
-    nm.addEventListener("input", function () { st.name = nm.value; save(st); });
-    document.querySelector(".shell").addEventListener("click", function (e) {
-      var b = e.target.closest(".pick button"); if (!b) return;
-      st.ans[b.getAttribute("data-i")] = +b.getAttribute("data-v"); save(st); paint();
-    });
-    var armed = false;
-    go.addEventListener("click", function () {
-      if (!nm.value.trim()) { msg.textContent = "Type your name first."; nm.focus(); return; }
-      var open = Q.map(function (q, i) { return st.ans[i] == null ? i + 1 : 0; }).filter(Boolean);
-      if (open.length && !armed) { armed = true; msg.textContent = "You did not answer: " + open.join(", ") + ". Click Submit again to turn it in now."; return; }
-      st.done = { name: nm.value.trim() }; save(st);
-      lockAll(); send(showDone());
-      res.scrollIntoView({ block: "center" });
-    });
-  }
+  nm.addEventListener("input", function () { st.name = nm.value; save(st); });
+  document.querySelector(".shell").addEventListener("click", function (e) {
+    var b = e.target.closest(".pick button"); if (!b || st.done) return;
+    st.ans[b.getAttribute("data-i")] = +b.getAttribute("data-v"); save(st); paint();
+  });
+  var armed = false;
+  go.addEventListener("click", function () {
+    if (!nm.value.trim()) { msg.textContent = "Type your name first."; nm.focus(); return; }
+    var open = Q.map(function (q, i) { return st.ans[i] == null ? i + 1 : 0; }).filter(Boolean);
+    if (open.length && !armed) { armed = true; msg.textContent = "You did not answer: " + open.join(", ") + ". Click Submit again to turn it in now."; return; }
+    st.done = { name: nm.value.trim() }; save(st);
+    lockAll(); send(showDone());
+    res.scrollIntoView({ block: "center" });
+  });
+  document.getElementById("again").addEventListener("click", function () {
+    st.ans = {}; st.done = null; st.attempt = (st.attempt || 1) + 1; armed = false; save(st);
+    marks(false); paint(); unlockAll();
+    res.textContent = ""; msg.textContent = "Try " + st.attempt + ". Answer them all again, then submit.";
+    this.style.display = "none";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  if (st.done) { nm.value = st.done.name; lockAll(); showDone(); msg.textContent = "You already submitted. Click Try again to do it again."; }
 })();
 </script>
 </body>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adding and Subtracting Positive and Negative Numbers</title>
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5a6688;--line:#d8dfee;--accent:#2457c5;--accent-ink:#fff;--good:#1b7a45;--good-soft:#def3e6;--bad:#b3261e;--bad-soft:#fbe5e3;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1526;--surface:#161e33;--ink:#e8edf9;--muted:#9aa7c7;--line:#2a3556;--accent:#7ea6ff;--accent-ink:#0e1526;--good:#5fd38d;--good-soft:#15352a;--bad:#ff8a80;--bad-soft:#3d1f22;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font);padding:24px 16px 56px}
+.shell{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{margin:0;font-size:2rem;line-height:1.15}
+h2{margin:0 0 12px;font-size:1.35rem}
+.sub{margin:4px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid .card{align-items:center}
+.num{font-weight:700;color:var(--muted);align-self:flex-start}
+.eq .num{align-self:center;margin-right:12px}
+.pick{display:flex;gap:10px;flex-wrap:wrap}
+.pick button{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:0 18px;border-radius:22px;cursor:pointer;background:var(--surface);color:var(--ink);border:2px solid var(--ink)}
+.pick button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pick button:disabled{cursor:default}
+.xy{width:200px;border-collapse:separate;border-spacing:0;border:2px solid var(--ink)}
+.xy th,.xy td{height:34px;text-align:center;font-size:20px;border-bottom:1px solid var(--ink);width:50%}
+.xy th{border-bottom:2px solid var(--ink)}
+.xy td:first-child,.xy th:first-child{border-right:2px solid var(--ink)}
+.xy tr:last-child td{border-bottom:none}
+input[type=text]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%;max-width:280px}
+input[type=text]:focus-visible,.pick button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#go{font:inherit;font-weight:700;padding:12px 22px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+#go:disabled{opacity:.5;cursor:default}
+.note{color:var(--muted);font-size:.95rem}
+#result{font-size:1.3rem;font-weight:700}
+.card.right{border-color:var(--good);background:var(--good-soft)}
+.card.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.mark{font-weight:700;display:none}
+.eq .mark{flex-basis:100%}
+.right .mark{display:block;color:var(--good)}.wrong .mark{display:block;color:var(--bad)}
+#again{font:inherit;font-weight:700;padding:12px 22px;border:2px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--accent);cursor:pointer;display:none}
+svg{max-width:100%;height:auto}
+.card.gcard{flex-direction:row;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.gcard figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gcard figcaption{font-weight:700}
+.qs{flex:1 1 320px;display:flex;flex-direction:column;gap:12px}
+.q{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.q.right{border-color:var(--good);background:var(--good-soft)}.q.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.right .mark{display:block;color:var(--good)}.wrong .mark{display:block;color:var(--bad)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rules div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.probs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.p{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--surface)}
+.p .e{font-size:1.25rem;font-weight:600}
+.p input{width:90px;font:inherit;font-size:1.2rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-align:center}
+.p input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.p.right{border-color:var(--good);background:var(--good-soft)}.p.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.p .mark{flex-basis:100%}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <h1>Adding and Subtracting Positive and Negative Numbers</h1>
+    <p class="sub">Look at the examples, then answer all 30 problems and submit.</p>
+  </header>
+  <div class="card"><label for="nm"><b>Your name</b></label><input type="text" id="nm" autocomplete="off"></div>
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0">How to use a number line</h2>
+    <div class="rules">
+      <div><b>Add a positive</b><br>Move right</div>
+      <div><b>Add a negative</b><br>Move left</div>
+      <div><b>Subtract a positive</b><br>Move left</div>
+      <div><b>Subtract a negative</b><br>Move right (it's the same as adding)</div>
+    </div>
+    <div class="card"><div style="font-size:1.4rem;font-weight:700">3 + 4 = 7</div><p style="margin:0">Start at 3. Adding a positive number: move <b>right</b> 4.</p><svg viewBox="0 0 640 120" width="100%" style="max-width:640px" role="img" aria-label="3 + 4 = 7"><path d="M16 80H624" stroke="currentColor" stroke-width="2"/><path d="M22 74L14 80L22 86M618 74L626 80L618 86" stroke="currentColor" stroke-width="2" fill="none"/><path d="M30.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="30.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−10</text><path d="M59.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="59.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−9</text><path d="M88.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="88.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−8</text><path d="M117.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="117.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−7</text><path d="M146.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="146.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−6</text><path d="M175.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="175.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−5</text><path d="M204.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="204.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−4</text><path d="M233.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="233.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−3</text><path d="M262.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="262.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−2</text><path d="M291.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="291.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−1</text><path d="M320.0 70V90" stroke="currentColor" stroke-width="2"/><text x="320.0" y="108" font-size="13" text-anchor="middle" fill="currentColor" font-weight="700">0</text><path d="M349.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="349.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">1</text><path d="M378.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="378.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">2</text><path d="M407.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="407.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">3</text><path d="M436.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="436.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">4</text><path d="M465.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="465.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">5</text><path d="M494.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="494.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">6</text><path d="M523.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="523.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">7</text><path d="M552.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="552.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">8</text><path d="M581.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="581.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">9</text><path d="M610.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="610.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">10</text><path d="M407.0 70 Q465.0 10.0 523.0 70" stroke="var(--accent)" stroke-width="3" fill="none"/><path d="M513.0 60L523.0 70L521.0 57" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="407.0" cy="80" r="6" fill="currentColor"/><circle cx="523.0" cy="80" r="7" fill="var(--accent)"/></svg></div>
+<div class="card"><div style="font-size:1.4rem;font-weight:700">2 + (−5) = −3</div><p style="margin:0">Start at 2. Adding a negative number: move <b>left</b> 5.</p><svg viewBox="0 0 640 120" width="100%" style="max-width:640px" role="img" aria-label="2 + (minus 5) = minus 3"><path d="M16 80H624" stroke="currentColor" stroke-width="2"/><path d="M22 74L14 80L22 86M618 74L626 80L618 86" stroke="currentColor" stroke-width="2" fill="none"/><path d="M30.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="30.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−10</text><path d="M59.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="59.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−9</text><path d="M88.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="88.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−8</text><path d="M117.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="117.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−7</text><path d="M146.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="146.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−6</text><path d="M175.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="175.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−5</text><path d="M204.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="204.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−4</text><path d="M233.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="233.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−3</text><path d="M262.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="262.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−2</text><path d="M291.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="291.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−1</text><path d="M320.0 70V90" stroke="currentColor" stroke-width="2"/><text x="320.0" y="108" font-size="13" text-anchor="middle" fill="currentColor" font-weight="700">0</text><path d="M349.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="349.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">1</text><path d="M378.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="378.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">2</text><path d="M407.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="407.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">3</text><path d="M436.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="436.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">4</text><path d="M465.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="465.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">5</text><path d="M494.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="494.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">6</text><path d="M523.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="523.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">7</text><path d="M552.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="552.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">8</text><path d="M581.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="581.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">9</text><path d="M610.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="610.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">10</text><path d="M378.0 70 Q305.5 10.0 233.0 70" stroke="var(--accent)" stroke-width="3" fill="none"/><path d="M243.0 60L233.0 70L235.0 57" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="378.0" cy="80" r="6" fill="currentColor"/><circle cx="233.0" cy="80" r="7" fill="var(--accent)"/></svg></div>
+<div class="card"><div style="font-size:1.4rem;font-weight:700">−4 − 3 = −7</div><p style="margin:0">Start at −4. Subtracting a positive number: move <b>left</b> 3.</p><svg viewBox="0 0 640 120" width="100%" style="max-width:640px" role="img" aria-label="minus 4 minus  3 = minus 7"><path d="M16 80H624" stroke="currentColor" stroke-width="2"/><path d="M22 74L14 80L22 86M618 74L626 80L618 86" stroke="currentColor" stroke-width="2" fill="none"/><path d="M30.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="30.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−10</text><path d="M59.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="59.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−9</text><path d="M88.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="88.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−8</text><path d="M117.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="117.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−7</text><path d="M146.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="146.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−6</text><path d="M175.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="175.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−5</text><path d="M204.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="204.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−4</text><path d="M233.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="233.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−3</text><path d="M262.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="262.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−2</text><path d="M291.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="291.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−1</text><path d="M320.0 70V90" stroke="currentColor" stroke-width="2"/><text x="320.0" y="108" font-size="13" text-anchor="middle" fill="currentColor" font-weight="700">0</text><path d="M349.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="349.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">1</text><path d="M378.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="378.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">2</text><path d="M407.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="407.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">3</text><path d="M436.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="436.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">4</text><path d="M465.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="465.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">5</text><path d="M494.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="494.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">6</text><path d="M523.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="523.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">7</text><path d="M552.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="552.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">8</text><path d="M581.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="581.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">9</text><path d="M610.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="610.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">10</text><path d="M204.0 70 Q160.5 14.5 117.0 70" stroke="var(--accent)" stroke-width="3" fill="none"/><path d="M127.0 60L117.0 70L119.0 57" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="204.0" cy="80" r="6" fill="currentColor"/><circle cx="117.0" cy="80" r="7" fill="var(--accent)"/></svg></div>
+<div class="card"><div style="font-size:1.4rem;font-weight:700">−2 − (−6) = 4</div><p style="margin:0">Start at −2. Subtracting a negative number is the same as adding: move <b>right</b> 6.</p><svg viewBox="0 0 640 120" width="100%" style="max-width:640px" role="img" aria-label="minus 2 minus  (minus 6) = 4"><path d="M16 80H624" stroke="currentColor" stroke-width="2"/><path d="M22 74L14 80L22 86M618 74L626 80L618 86" stroke="currentColor" stroke-width="2" fill="none"/><path d="M30.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="30.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−10</text><path d="M59.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="59.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−9</text><path d="M88.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="88.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−8</text><path d="M117.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="117.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−7</text><path d="M146.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="146.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−6</text><path d="M175.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="175.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−5</text><path d="M204.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="204.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−4</text><path d="M233.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="233.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−3</text><path d="M262.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="262.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−2</text><path d="M291.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="291.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">−1</text><path d="M320.0 70V90" stroke="currentColor" stroke-width="2"/><text x="320.0" y="108" font-size="13" text-anchor="middle" fill="currentColor" font-weight="700">0</text><path d="M349.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="349.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">1</text><path d="M378.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="378.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">2</text><path d="M407.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="407.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">3</text><path d="M436.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="436.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">4</text><path d="M465.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="465.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">5</text><path d="M494.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="494.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">6</text><path d="M523.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="523.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">7</text><path d="M552.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="552.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">8</text><path d="M581.0 74V86" stroke="currentColor" stroke-width="1.5"/><text x="581.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">9</text><path d="M610.0 70V90" stroke="currentColor" stroke-width="1.5"/><text x="610.0" y="108" font-size="13" text-anchor="middle" fill="currentColor">10</text><path d="M262.0 70 Q349.0 10.0 436.0 70" stroke="var(--accent)" stroke-width="3" fill="none"/><path d="M426.0 60L436.0 70L434.0 57" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262.0" cy="80" r="6" fill="currentColor"/><circle cx="436.0" cy="80" r="7" fill="var(--accent)"/></svg></div>
+
+  </section>
+  <section><h2>Problems</h2><p class="note" style="margin:0 0 12px">Type your answer. Use a minus sign for negative numbers, like −5 or -5.</p><div id="probs" class="probs"></div></section>
+  <div><button id="go">Submit my homework</button> <button id="again" type="button">Try again</button> <span class="note" id="msg"></span></div>
+  <div id="result" role="status"></div>
+</div>
+<script>
+(function () {
+  // ---------- TEACHER: results go to the Pre Algebra Homework workbook ----------
+  var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx7Isjdt3vat9UEwJe2bDkd5rQmpwIpBsI_NTg1D_knF8O1pWNTgnZu3HUIxbIm96Lh/exec";
+  var TAB_NAME = "Adding and Subtracting Integers";
+  var KEY = "integers_add_sub.v1";
+  var Q = [{"t": "3 + 5 =", "a": 8}, {"t": "−4 + 6 =", "a": 2}, {"t": "5 + (−9) =", "a": -4}, {"t": "−3 + (−5) =", "a": -8}, {"t": "−7 + 2 =", "a": -5}, {"t": "8 + (−3) =", "a": 5}, {"t": "−6 + (−6) =", "a": -12}, {"t": "0 + (−7) =", "a": -7}, {"t": "−9 + 9 =", "a": 0}, {"t": "4 + (−10) =", "a": -6}, {"t": "7 − 3 =", "a": 4}, {"t": "3 − 8 =", "a": -5}, {"t": "−2 − 5 =", "a": -7}, {"t": "6 − (−4) =", "a": 10}, {"t": "−5 − (−2) =", "a": -3}, {"t": "−3 − (−8) =", "a": 5}, {"t": "0 − 6 =", "a": -6}, {"t": "−1 − (−1) =", "a": 0}, {"t": "9 − (−9) =", "a": 18}, {"t": "−8 − 4 =", "a": -12}, {"t": "−12 + 7 =", "a": -5}, {"t": "15 − 20 =", "a": -5}, {"t": "−6 − (−11) =", "a": 5}, {"t": "13 + (−13) =", "a": 0}, {"t": "−14 + (−6) =", "a": -20}, {"t": "20 − (−5) =", "a": 25}, {"t": "−9 + 16 =", "a": 7}, {"t": "−7 − 8 =", "a": -15}, {"t": "11 + (−18) =", "a": -7}, {"t": "−15 − (−15) =", "a": 0}];
+
+  var nm = document.getElementById("nm"), go = document.getElementById("go"), msg = document.getElementById("msg"), res = document.getElementById("result");
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  var st = load(); st.ans = st.ans || {};
+  function device() {
+    try { var d = localStorage.getItem("deviceCode.v1"); if (!d) { d = Math.random().toString(36).slice(2, 8); localStorage.setItem("deviceCode.v1", d); } return d; } catch (e) { return "none"; }
+  }
+  var TKEY = KEY + ".sec", activeSec = 0, lastAct = Date.now();
+  try { activeSec = +localStorage.getItem(TKEY) || 0; } catch (e) {}
+  ["pointerdown", "keydown", "input"].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, true); });
+  setInterval(function () { if (document.visibilityState === "visible" && Date.now() - lastAct < 60000) { activeSec++; if (activeSec % 10 === 0) { try { localStorage.setItem(TKEY, activeSec); } catch (e) {} } } }, 1000);
+
+  var box = document.getElementById("probs");
+  Q.forEach(function (q, i) {
+    var c = document.createElement("div"); c.className = "p"; c.id = "q" + i;
+    c.innerHTML = '<label for="a' + i + '" class="e"><span style="color:var(--muted)">' + (i + 1) + '.</span> ' + q.t + '</label><input id="a' + i + '" type="text" inputmode="text" autocomplete="off" data-i="' + i + '"><div class="mark" aria-live="polite"></div>';
+    box.appendChild(c);
+  });
+  function inputs() { return Array.prototype.slice.call(document.querySelectorAll(".p input")); }
+  function norm(v) { v = String(v == null ? "" : v).replace(/[\u2212\u2013\u2014]/g, "-").replace(/\s+/g, ""); return /^[+-]?\d+$/.test(v) ? parseInt(v, 10) : null; }
+  function fill() { inputs().forEach(function (inp) { inp.value = st.ans[inp.getAttribute("data-i")] || ""; }); }
+  function lockAll() { inputs().concat([nm, go]).forEach(function (e) { e.disabled = true; }); }
+  function unlockAll() { inputs().concat([nm, go]).forEach(function (e) { e.disabled = false; }); }
+  function ok(i) { return norm(st.ans[i]) === Q[i].a; }
+  function score() { var s = 0; Q.forEach(function (q, i) { if (ok(i)) s++; }); return s; }
+  function marks(show) {
+    Q.forEach(function (q, i) {
+      var c = document.getElementById("q" + i);
+      if (!show) { c.className = "p"; c.querySelector(".mark").textContent = ""; return; }
+      var good = ok(i); c.className = "p " + (good ? "right" : "wrong");
+      c.querySelector(".mark").textContent = good ? "Right!" : (String(st.ans[i] || "").trim() === "" ? "Wrong (no answer)" : "Wrong");
+    });
+  }
+  function showDone() {
+    var s = score(); marks(true);
+    res.textContent = "Score: " + s + " out of " + Q.length + (st.attempt > 1 ? " (try " + st.attempt + ")" : "");
+    document.getElementById("again").style.display = "inline-block";
+    return s;
+  }
+  function send(s) {
+    var answers = [], correct = [];
+    Q.forEach(function (q, i) { var v = String(st.ans[i] || "").trim(); answers.push(v === "" ? "(blank)" : v); correct.push(ok(i)); });
+    try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
+    var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct,
+      device: device(), minutes: Math.round(activeSec / 60), score: s, total: Q.length, attempt: st.attempt };
+    fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function () { msg.textContent = "Submitted. Red ones are wrong. Click Try again to do it again."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
+  }
+
+  st.attempt = st.attempt || 1;
+  nm.value = st.name || "";
+  fill();
+  nm.addEventListener("input", function () { st.name = nm.value; save(st); });
+  box.addEventListener("input", function (e) { var i = e.target.getAttribute("data-i"); if (i == null || st.done) return; st.ans[i] = e.target.value; save(st); });
+  var armed = false;
+  go.addEventListener("click", function () {
+    if (!nm.value.trim()) { msg.textContent = "Type your name first."; nm.focus(); return; }
+    var open = Q.map(function (q, i) { return String(st.ans[i] || "").trim() === "" ? i + 1 : 0; }).filter(Boolean);
+    if (open.length && !armed) { armed = true; msg.textContent = "You did not answer: " + open.join(", ") + ". Click Submit again to turn it in now."; return; }
+    st.done = { name: nm.value.trim() }; save(st);
+    lockAll(); send(showDone());
+    res.scrollIntoView({ block: "center" });
+  });
+  document.getElementById("again").addEventListener("click", function () {
+    st.ans = {}; st.done = null; st.attempt = (st.attempt || 1) + 1; armed = false; save(st);
+    fill(); marks(false); unlockAll();
+    res.textContent = ""; msg.textContent = "Try " + st.attempt + ". Answer them all again, then submit.";
+    this.style.display = "none";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  if (st.done) { nm.value = st.done.name; lockAll(); showDone(); msg.textContent = "You already submitted. Click Try again to do it again."; }
+})();
+</script>
+</body>
+</html>

@@ -54,7 +54,7 @@ svg{max-width:100%;height:auto}
 <div class="shell">
   <header>
     <h1>Test Review</h1>
-    <p class="sub">Extra credit: each question is worth 2 to 5 points (68 points in all). Pick the right answer for each question. You can submit when your teacher opens submissions. You will see your answers when your teacher turns them on.</p>
+    <p class="sub">Extra credit: each question is worth 2 to 5 points (68 points in all). Pick the right answer for each question. You can submit when your teacher opens submissions.</p>
   </header>
   <div class="card"><label for="nm"><b>Your name</b></label><input type="text" id="nm" autocomplete="off"></div>
   <div id="groups" style="display:flex;flex-direction:column;gap:20px"></div>
@@ -162,7 +162,7 @@ svg{max-width:100%;height:auto}
     var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct,
       device: device(), minutes: Math.round(activeSec / 60), score: s, total: TOTAL, attempt: st.attempt };
     fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
-      .then(function () { msg.textContent = shown ? "Submitted. Red ones are wrong. Click Try again to do it again." : "Submitted. You are done for now."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
+      .then(function () { msg.textContent = shown ? "Submitted. Green ones are right and red ones are wrong. Click Try again to do it again." : "Submitted. You are done for now."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
   }
 
   st.attempt = st.attempt || 1;
@@ -184,8 +184,8 @@ svg{max-width:100%;height:auto}
       if (r === null) { msg.textContent = "Could not check if submissions are open. Check your internet and click Submit again."; return; }
       if (!r.open) { msg.textContent = "Submissions are not open yet. Keep working. Your answers are saved on this computer. Click Submit again when your teacher opens submissions."; return; }
       st.done = { name: nm.value.trim() }; save(st);
-      lockAll(); send(score(), r.show);
-      if (r.show) showDone(); else waitAnswers();
+      lockAll(); send(score(), true);
+      showDone();
       res.scrollIntoView({ block: "center" });
     });
   });
@@ -207,8 +207,7 @@ svg{max-width:100%;height:auto}
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   if (st.done) {
-    nm.value = st.done.name; lockAll(); waitAnswers(); msg.textContent = "You already submitted.";
-    checkOpen(function (r) { if (r && r.show) { clearInterval(poll); poll = null; peek.style.display = "none"; showDone(); msg.textContent = "You already submitted. Click Try again to do it again."; } });
+    nm.value = st.done.name; lockAll(); showDone(); msg.textContent = "You already submitted. Click Try again to do it again.";
   }
 })();
 </script>

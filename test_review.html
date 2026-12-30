@@ -38,6 +38,7 @@ input[type=text]:focus-visible,.pick button:focus-visible{outline:3px solid var(
 .mark{font-weight:700;display:none}
 .eq .mark{flex-basis:100%}
 .right .mark{display:block;color:var(--good)}.wrong .mark{display:block;color:var(--bad)}
+#reset{font:inherit;font-weight:700;padding:12px 22px;border:2px solid var(--bad);border-radius:10px;background:var(--surface);color:var(--bad);cursor:pointer}
 #again{font:inherit;font-weight:700;padding:12px 22px;border:2px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--accent);cursor:pointer;display:none}
 svg{max-width:100%;height:auto}
 .card.gcard{flex-direction:row;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
@@ -57,7 +58,7 @@ svg{max-width:100%;height:auto}
   </header>
   <div class="card"><label for="nm"><b>Your name</b></label><input type="text" id="nm" autocomplete="off"></div>
   <div id="groups" style="display:flex;flex-direction:column;gap:20px"></div>
-  <div><button id="go">Submit my homework</button> <button id="again" type="button">Try again</button> <span class="note" id="msg"></span></div>
+  <div><button id="go">Submit my homework</button> <button id="again" type="button">Try again</button> <button id="reset" type="button">Reset my answers</button> <span class="note" id="msg"></span></div>
   <div id="result" role="status"></div>
 </div>
 <script src="hw-email.js"></script>
@@ -193,6 +194,16 @@ svg{max-width:100%;height:auto}
     marks(false); paint(); unlockAll();
     res.textContent = ""; msg.textContent = "Try " + st.attempt + ". Answer them all again, then submit.";
     this.style.display = "none";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!confirm("Erase all your answers and start over?")) return;
+    if (st.done) st.attempt = (st.attempt || 1) + 1;
+    st.ans = {}; st.done = null; armed = false; save(st);
+    if (poll) { clearInterval(poll); poll = null; }
+    peek.style.display = "none"; document.getElementById("again").style.display = "none";
+    marks(false); paint(); unlockAll();
+    res.textContent = ""; msg.textContent = "Your answers were erased. Start again.";
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   if (st.done) {

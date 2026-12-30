@@ -172,6 +172,7 @@ svg{max-width:100%;height:auto}
       work.push(st.work[i] || "");
     });
     try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
+    window.HW_KEY = Q.map(function (q) { return q.mc ? q.mc[q.a] : String(q.a); });
     var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct, work: work,
       device: device(), minutes: Math.round(activeSec / 60), score: r.fin, total: Q.length };
     fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })

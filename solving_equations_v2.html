@@ -147,7 +147,7 @@ details p{margin:6px 0}
       if (x0 >= 0) return v;
       return pr === "(" || pr === "" ? v : "(" + v + ")";
     });
-    return { id: id, lvl: lvl, par: par, e: e, keys: keys, re: new RegExp("^" + src + "$"), eq: eq,
+    return { id: id, lvl: lvl, par: par, e: e, keys: keys, x0: x0, re: new RegExp("^" + src + "$"), eq: eq,
       show: [par ? dTxt + " = " + num(e) : "NA", side([{ x: 1, c: A }, { x: 0, c: K }]) + " = " + num(e), side([{ x: 1, c: A }]) + " = " + num(e - K), "x = " + num(x0), subTxt] };
   }
   var BANK = []; for (var i = 1; i <= N; i++) BANK.push(build(i));
@@ -268,6 +268,7 @@ details p{margin:6px 0}
       work.push("");
     });
     try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
+    window.HW_KEY = BANK.map(function (q) { return q.eq + "  →  x = " + String(q.x0).replace(/-/g, "\u2212"); });
     var body = { tab: TAB_NAME, name: name, answers: answers, correct: correct, work: work,
       device: DEV, minutes: Math.round(activeSec / 60), score: t.done, total: N };
     sendBtn.disabled = true; setSync("Sending\u2026");

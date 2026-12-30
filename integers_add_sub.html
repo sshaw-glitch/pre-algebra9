@@ -135,6 +135,7 @@ svg{max-width:100%;height:auto}
     var answers = [], correct = [];
     Q.forEach(function (q, i) { var v = String(st.ans[i] || "").trim(); answers.push(v === "" ? "(blank)" : v); correct.push(ok(i)); });
     try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
+    window.HW_KEY = Q.map(function (q) { return String(q.a).replace(/-/g, "\u2212"); });
     var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct,
       device: device(), minutes: Math.round(activeSec / 60), score: s, total: Q.length, attempt: st.attempt };
     fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })

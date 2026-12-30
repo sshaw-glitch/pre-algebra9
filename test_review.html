@@ -53,7 +53,7 @@ svg{max-width:100%;height:auto}
 <div class="shell">
   <header>
     <h1>Test Review</h1>
-    <p class="sub">Extra credit: each question is worth 2 to 5 points (68 points in all). Pick the right answer for each question. You can submit when your teacher opens submissions.</p>
+    <p class="sub">Extra credit: each question is worth 2 to 5 points (68 points in all). Pick the right answer for each question. You can submit when your teacher opens submissions. You will see your answers when your teacher turns them on.</p>
   </header>
   <div class="card"><label for="nm"><b>Your name</b></label><input type="text" id="nm" autocomplete="off"></div>
   <div id="groups" style="display:flex;flex-direction:column;gap:20px"></div>
@@ -75,12 +75,12 @@ svg{max-width:100%;height:auto}
   function checkOpen(cb) {
     var u = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(GATE_TAB) + "&t=" + Date.now();
     fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
-      var open = false;
+      var r = { open: false, show: false };
       t.split(/\r?\n/).forEach(function (line) {
         var c = line.split('","').map(function (x) { return x.replace(/^"|"$/g, "").trim(); });
-        if (c[0] === TAB_NAME && /^true$/i.test(c[1] || "")) open = true;
+        if (c[0] === TAB_NAME) { r.open = /^true$/i.test(c[1] || ""); r.show = /^true$/i.test(c[2] || ""); }
       });
-      cb(open);
+      cb(r);
     }).catch(function () { cb(null); });
   }
   var Q = []; G.forEach(function (g) { g.qs.forEach(function (q) { Q.push(q); }); });
@@ -135,7 +135,25 @@ svg{max-width:100%;height:auto}
     document.getElementById("again").style.display = "inline-block";
     return s;
   }
-  function send(s) {
+  var peek = document.createElement("button"); peek.type = "button"; peek.id = "peek"; peek.textContent = "Check for answers";
+  peek.style.cssText = "font:inherit;font-weight:700;padding:12px 22px;border:2px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--accent);cursor:pointer;display:none";
+  document.getElementById("again").parentNode.insertBefore(peek, document.getElementById("again"));
+  var poll = null;
+  function reveal() {
+    checkOpen(function (r) {
+      if (r && r.show) {
+        clearInterval(poll); poll = null; peek.style.display = "none"; showDone();
+        msg.textContent = "Your teacher turned on the answers. Red ones are wrong. Click Try again to do it again.";
+      } else if (r) { msg.textContent = "Answers are not on yet. Wait for your teacher."; }
+    });
+  }
+  function waitAnswers() {
+    marks(false); res.textContent = "Submitted. Your answers will show here when your teacher turns them on.";
+    document.getElementById("again").style.display = "none"; peek.style.display = "inline-block";
+    if (!poll) poll = setInterval(reveal, 20000);
+  }
+  peek.addEventListener("click", reveal);
+  function send(s, shown) {
     var answers = [], correct = [];
     Q.forEach(function (q, i) { answers.push(st.ans[i] == null ? "(blank)" : q.o[st.ans[i]]); correct.push(st.ans[i] === q.a); });
     try { localStorage.setItem(TKEY, activeSec); } catch (e) {}
@@ -143,7 +161,7 @@ svg{max-width:100%;height:auto}
     var body = { tab: TAB_NAME, name: st.done.name, answers: answers, correct: correct,
       device: device(), minutes: Math.round(activeSec / 60), score: s, total: TOTAL, attempt: st.attempt };
     fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
-      .then(function () { msg.textContent = "Submitted. Red ones are wrong. Click Try again to do it again."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
+      .then(function () { msg.textContent = shown ? "Submitted. Red ones are wrong. Click Try again to do it again." : "Submitted. You are done for now."; }, function () { msg.textContent = "Could not send. Check your internet and tell your teacher."; });
   }
 
   st.attempt = st.attempt || 1;
@@ -160,12 +178,13 @@ svg{max-width:100%;height:auto}
     var open = Q.map(function (q, i) { return st.ans[i] == null ? i + 1 : 0; }).filter(Boolean);
     if (open.length && !armed) { armed = true; msg.textContent = "You did not answer: " + open.join(", ") + ". Click Submit again to turn it in now."; return; }
     go.disabled = true; msg.textContent = "Checking if submissions are open…";
-    checkOpen(function (open) {
+    checkOpen(function (r) {
       go.disabled = false;
-      if (open === null) { msg.textContent = "Could not check if submissions are open. Check your internet and click Submit again."; return; }
-      if (!open) { msg.textContent = "Submissions are not open yet. Keep working. Your answers are saved on this computer. Click Submit again when your teacher opens submissions."; return; }
+      if (r === null) { msg.textContent = "Could not check if submissions are open. Check your internet and click Submit again."; return; }
+      if (!r.open) { msg.textContent = "Submissions are not open yet. Keep working. Your answers are saved on this computer. Click Submit again when your teacher opens submissions."; return; }
       st.done = { name: nm.value.trim() }; save(st);
-      lockAll(); send(showDone());
+      lockAll(); send(score(), r.show);
+      if (r.show) showDone(); else waitAnswers();
       res.scrollIntoView({ block: "center" });
     });
   });
@@ -176,7 +195,10 @@ svg{max-width:100%;height:auto}
     this.style.display = "none";
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
-  if (st.done) { nm.value = st.done.name; lockAll(); showDone(); msg.textContent = "You already submitted. Click Try again to do it again."; }
+  if (st.done) {
+    nm.value = st.done.name; lockAll(); waitAnswers(); msg.textContent = "You already submitted.";
+    checkOpen(function (r) { if (r && r.show) { clearInterval(poll); poll = null; peek.style.display = "none"; showDone(); msg.textContent = "You already submitted. Click Try again to do it again."; } });
+  }
 })();
 </script>
 <script src="hw-save.js"></script>
